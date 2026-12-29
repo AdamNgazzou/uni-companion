@@ -3,8 +3,6 @@ package tn.horizon.unicompanion;
 import android.os.Handler;
 import android.os.Looper;
 
-import org.json.JSONObject;
-
 import tn.horizon.unicompanion.model.Study;
 
 /**
@@ -46,12 +44,18 @@ final class JobPoller {
         if (current != generation) {
             return;
         }
-        activity.load(() -> activity.repository().get("/study-jobs/" + jobId).object(), (JSONObject json) -> {
+        activity.load(() -> activity.repository().get("/study-jobs/" + jobId), result -> {
             if (current != generation) {
                 return;
             }
+            Study.Job job = new Study.Job(result.object());
+            if (result.offline) {
+                // A saved copy can't tell whether the session finished: show it, and say so.
+                listener.onJob(job);
+                listener.onError(new tn.horizon.unicompanion.data.OfflineException("offline", null));
+                return;
+            }
             failures = 0;
-            Study.Job job = new Study.Job(json);
             listener.onJob(job);
             if (Study.pending(job.state)) {
                 handler.postDelayed(() -> poll(current), 2500);
@@ -62,6 +66,7 @@ final class JobPoller {
             }
             listener.onError(error);
             failures++;
+            // After five failures the screen shows Reconnect (JobActivity.onError).
             if (failures < 5) {
                 handler.postDelayed(() -> poll(current), Math.min(30000, 3000L << failures));
             }

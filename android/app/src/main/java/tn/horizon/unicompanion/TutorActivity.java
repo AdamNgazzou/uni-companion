@@ -56,6 +56,7 @@ public class TutorActivity extends PageActivity {
     private FieldView message;
     private boolean scrollDown = true;
     private Boolean footerBusy;
+    private int pollGeneration;
 
     static Intent forConversation(Context context, String id) {
         return new Intent(context, TutorActivity.class).putExtra(CONVERSATION, id);
@@ -92,6 +93,22 @@ public class TutorActivity extends PageActivity {
 
     private static String blank(String value) {
         return value == null || value.isEmpty() ? null : value;
+    }
+
+    /** Polling only while the conversation is on screen. */
+    @Override
+    protected void onPause() {
+        handler.removeCallbacksAndMessages(null);
+        pollGeneration++;
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (conversationId != null && conversation != null && account != null) {
+            loadConversation();
+        }
     }
 
     @Override
@@ -166,6 +183,9 @@ public class TutorActivity extends PageActivity {
         String sent = key;
         load(() -> repository().send("POST", "/courses/" + courseId + "/tutor-conversations", body, sent), result -> {
             start.setEnabled(true);
+            // The next Start makes a new conversation instead of reopening this one.
+            key = Backend.newKey();
+            lastPayload = null;
             startActivity(forConversation(this, ((JSONObject) result).optString("id")));
         }, error -> {
             start.setEnabled(true);
@@ -231,7 +251,11 @@ public class TutorActivity extends PageActivity {
 
     private void loadConversation() {
         handler.removeCallbacksAndMessages(null);
+        int generation = ++pollGeneration;
         load(() -> new Study.Conversation(repository().get("/tutor/conversations/" + conversationId).object()), loaded -> {
+            if (generation != pollGeneration) {
+                return;
+            }
             conversation = loaded;
             renderConversation();
             // Rebuild the composer only when sending becomes possible or not, so typing isn't lost.
@@ -330,11 +354,15 @@ public class TutorActivity extends PageActivity {
         page.notice("cancelled".equals(turn.state) ? getString(R.string.reply_stopped)
                 : getString(R.string.reply_failed, (turn.errorCode == null ? "service unavailable" : turn.errorCode)
                 .replace('_', ' ')), Ui.Tone.ERROR);
-        page.quiet(getString(R.string.try_again_question), 0, v -> {
-            action = turn.action;
-            renderFooter();
-            message.setText(turn.question);
-        });
+        if (conversation.turns.size() < conversation.turnLimit) {
+            page.quiet(getString(R.string.try_again_question), 0, v -> {
+                action = turn.action;
+                renderFooter();
+                if (message != null) {
+                    message.setText(turn.question);
+                }
+            });
+        }
     }
 
     private void renderFooter() {
@@ -407,8 +435,10 @@ public class TutorActivity extends PageActivity {
         }
         lastPayload = json;
         send.setEnabled(false);
+        message.input().setEnabled(false);
         String sent = key;
         load(() -> repository().send("POST", "/tutor/conversations/" + conversationId + "/turns", body, sent), result -> {
+            message.input().setEnabled(true);
             message.setText("");
             key = Backend.newKey();
             lastPayload = null;
@@ -416,6 +446,7 @@ public class TutorActivity extends PageActivity {
             loadConversation();
         }, error -> {
             send.setEnabled(true);
+            message.input().setEnabled(true);
             footer.notice(Errors.text(this, error), Ui.Tone.ERROR);
         });
     }

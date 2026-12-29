@@ -37,8 +37,10 @@ public class ActivityActivity extends PageActivity {
                 Button readAll = items.quiet(getString(R.string.mark_all_read), 0, null);
                 readAll.setOnClickListener(v -> {
                     readAll.setEnabled(false);
-                    load(() -> repository().send("PUT", "/activity/read-all", null), r -> list.reload(),
-                            e -> items.notice(Errors.text(this, e), Ui.Tone.ERROR));
+                    load(() -> repository().send("PUT", "/activity/read-all", null), r -> list.reload(), e -> {
+                        readAll.setEnabled(true);
+                        items.notice(Errors.text(this, e), Ui.Tone.ERROR);
+                    });
                 });
             }
             JSONArray rows = data.optJSONArray("data");

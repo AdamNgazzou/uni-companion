@@ -41,6 +41,7 @@ public class PracticeSetupActivity extends PageActivity {
     private FieldView topic;
     private Button generate;
     private List<Material> available = new ArrayList<>();
+    private boolean sending;
 
     @Override
     protected void create(Bundle savedInstanceState) {
@@ -118,7 +119,7 @@ public class PracticeSetupActivity extends PageActivity {
         if (selected != null) {
             materials.notice(getString(R.string.practice_source, selected.title), Ui.Tone.INFO);
         }
-        generate.setEnabled(selected != null);
+        generate.setEnabled(selected != null && !sending);
     }
 
     private void start() {
@@ -137,12 +138,14 @@ public class PracticeSetupActivity extends PageActivity {
             key = Backend.newKey();
         }
         lastPayload = json;
+        sending = true;
         generate.setEnabled(false);
         String sent = key;
         load(() -> repository().send("POST", "/courses/" + courseId + "/study-jobs", request, sent), job -> {
             startActivity(new Intent(this, JobActivity.class).putExtra(JobActivity.ID, ((JSONObject) job).optString("id")));
             finish();
         }, error -> {
+            sending = false;
             generate.setEnabled(true);
             page.notice(Errors.text(this, error), Ui.Tone.ERROR);
             scrollToEnd();

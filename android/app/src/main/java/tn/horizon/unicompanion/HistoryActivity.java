@@ -40,7 +40,7 @@ public class HistoryActivity extends PageActivity {
             searchField.setVisibility(attempts ? View.GONE : View.VISIBLE);
             reload();
         });
-        searchField = page.field(getString(R.string.find_session), InputType.TYPE_CLASS_TEXT, 200);
+        searchField = page.field(getString(R.string.find_session), InputType.TYPE_CLASS_TEXT, 100);
         searchField.input().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {

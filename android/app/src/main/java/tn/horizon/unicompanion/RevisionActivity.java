@@ -41,7 +41,7 @@ public class RevisionActivity extends PageActivity {
             pageNumber = 1;
             reload();
         });
-        FieldView find = page.field(getString(R.string.find_concept), InputType.TYPE_CLASS_TEXT, 200);
+        FieldView find = page.field(getString(R.string.find_concept), InputType.TYPE_CLASS_TEXT, 100);
         find.input().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {

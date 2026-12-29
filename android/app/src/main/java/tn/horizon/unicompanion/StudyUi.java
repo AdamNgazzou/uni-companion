@@ -52,7 +52,10 @@ final class StudyUi {
     static void citations(BaseActivity activity, Page page, List<Study.Citation> citations) {
         Map<String, Study.Citation> pages = new LinkedHashMap<>();
         for (Study.Citation citation : citations) {
-            pages.putIfAbsent(citation.versionId + ":" + citation.page, citation);
+            String key = citation.versionId + ":" + citation.page;
+            if (!pages.containsKey(key)) {
+                pages.put(key, citation);
+            }
         }
         if (pages.isEmpty()) {
             return;

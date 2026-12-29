@@ -25,7 +25,7 @@ public class MyDiscussionsActivity extends PageActivity {
     protected void create(Bundle savedInstanceState) {
         title(getString(R.string.my_discussions));
         page.body(getString(R.string.my_discussions_intro));
-        FieldView find = page.field(getString(R.string.find_discussion), InputType.TYPE_CLASS_TEXT, 200);
+        FieldView find = page.field(getString(R.string.find_discussion), InputType.TYPE_CLASS_TEXT, 100);
         find.input().addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {

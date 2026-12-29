@@ -189,11 +189,18 @@ final class PracticeView {
             last[0] = text;
             saveDraft(text, key[0], text);
             submit.setEnabled(false);
+            // Locked while sending, so nothing typed now is lost when the task reloads.
+            answer.input().setEnabled(false);
+            String draftScope = scope();
+            String sentKey = key[0];
             activity.load(() -> activity.repository().send("POST", "/practice/" + jobId + "/tasks/" + task.id + "/attempts",
-                    new JSONObject().put("answer", text), key[0]), result -> {
-                Drafts.remove(activity, activity.account().profile.id, scope());
-                loadTask();
+                    new JSONObject().put("answer", text), sentKey), result -> {
+                Drafts.remove(activity, activity.account().profile.id, draftScope);
+                if (task.id.equals(task().id)) {
+                    loadTask();
+                }
             }, error -> {
+                answer.input().setEnabled(true);
                 submit.setEnabled(true);
                 work.notice(Errors.text(activity, error), Ui.Tone.ERROR);
             });
@@ -279,10 +286,13 @@ final class PracticeView {
 
     private void mutate(Button button, String suffix, JSONObject body) {
         button.setEnabled(false);
-        activity.load(() -> activity.repository().send("PUT", "/practice/" + jobId + "/tasks/" + task().id + suffix, body),
+        String taskId = task().id;
+        activity.load(() -> activity.repository().send("PUT", "/practice/" + jobId + "/tasks/" + taskId + suffix, body),
                 result -> {
                     confirmReveal = false;
-                    loadTask();
+                    if (taskId.equals(task().id)) {
+                        loadTask();
+                    }
                 }, error -> {
                     button.setEnabled(true);
                     work.notice(Errors.text(activity, error), Ui.Tone.ERROR);

@@ -50,9 +50,11 @@ public class JobActivity extends PageActivity {
             public void onError(Exception error) {
                 if (shown == null) {
                     page.clear();
-                    page.notice(Errors.text(JobActivity.this, error), Ui.Tone.ERROR);
-                    page.secondary(getString(R.string.reconnect), 0, v -> poller.start());
+                } else if (!Study.pending(shown.state)) {
+                    return;
                 }
+                page.notice(Errors.text(JobActivity.this, error), Ui.Tone.ERROR);
+                page.secondary(getString(R.string.reconnect), 0, v -> poller.start());
             }
         });
         page.add(getLayoutInflater().inflate(R.layout.view_state, content(), false));
@@ -137,6 +139,7 @@ public class JobActivity extends PageActivity {
     private String signature;
     private String scope;
     private boolean submitted;
+    private boolean submitting;
     private Page quizArea;
     private Button next;
 
@@ -148,7 +151,13 @@ public class JobActivity extends PageActivity {
             return;
         }
         load(() -> new Study.Attempt(repository().get("/quiz-attempts/" + retryAttemptId).object()),
-                this::startQuiz, error -> page.notice(Errors.text(this, error), Ui.Tone.ERROR));
+                this::startQuiz, error -> {
+                    page.notice(Errors.text(this, error), Ui.Tone.ERROR);
+                    page.secondary(getString(R.string.retry), 0, v -> {
+                        page.clear();
+                        showQuiz(shown);
+                    });
+                });
     }
 
     /** A retry shows only the missed questions; earlier right answers carry forward. */
@@ -233,7 +242,11 @@ public class JobActivity extends PageActivity {
             row.findViewById(R.id.option_check).setVisibility(chosen ? View.VISIBLE : View.INVISIBLE);
             row.setContentDescription((char) ('A' + i) + ". " + option.text
                     + (chosen ? ", " + getString(R.string.selected) : ""));
+            row.setEnabled(!submitting);
             row.setOnClickListener(v -> {
+                if (submitting) {
+                    return;
+                }
                 answers.put(question.id, option.id);
                 saveQuizDraft();
                 renderQuestion();
@@ -261,12 +274,12 @@ public class JobActivity extends PageActivity {
             params.setMarginEnd(button == previous ? Ui.dp(button, 10) : 0);
             button.setLayoutParams(params);
         }
-        previous.setEnabled(index > 0);
+        previous.setEnabled(index > 0 && !submitting);
         boolean allAnswered = true;
         for (Study.Question q : questions) {
             allAnswered &= answers.containsKey(q.id);
         }
-        next.setEnabled(last ? allAnswered : answers.containsKey(question.id));
+        next.setEnabled(!submitting && (last ? allAnswered : answers.containsKey(question.id)));
     }
 
     private void saveQuizDraft() {
@@ -303,7 +316,9 @@ public class JobActivity extends PageActivity {
         }
         signature = serialized;
         saveQuizDraft();
-        next.setEnabled(false);
+        // Answers and navigation stay locked until the server answers, so only one attempt is sent.
+        submitting = true;
+        renderQuestion();
         String key = attemptKey;
         load(() -> repository().send("POST", "/quizzes/" + id + "/attempts", body, key), result -> {
             submitted = true;
@@ -312,7 +327,8 @@ public class JobActivity extends PageActivity {
                     .putExtra(AttemptActivity.ID, ((JSONObject) result).optString("id")));
             finish();
         }, error -> {
-            next.setEnabled(true);
+            submitting = false;
+            renderQuestion();
             quizArea.notice(Errors.text(this, error), Ui.Tone.ERROR);
         });
     }

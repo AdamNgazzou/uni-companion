@@ -37,6 +37,8 @@ public class StudySetupActivity extends PageActivity {
     private FieldView question;
     private Button start;
     private Page sources;
+    private boolean ready;
+    private boolean sending;
 
     static Intent intent(Context context, String courseId, String kind, String materialId, String chapterId,
                          String title, String language) {
@@ -55,6 +57,8 @@ public class StudySetupActivity extends PageActivity {
         materialId = blank(extras.getStringExtra(Session.MATERIAL_ID));
         chapterId = blank(extras.getStringExtra(Session.CHAPTER_ID));
         language = "fr".equals(extras.getStringExtra(LANGUAGE)) ? "fr" : "en";
+        // Opened for a chapter alone (from a chapter summary): cover the chapter.
+        chapter = chapterId != null && materialId == null;
         boolean answer = "answer".equals(kind);
         title(getString(answer ? R.string.ask_companion : "summary".equals(kind) ? R.string.summary : R.string.little_practice));
         Ui.hero(page.inflate(R.layout.view_hero), getString(answer ? R.string.what_hasnt_clicked
@@ -70,7 +74,7 @@ public class StudySetupActivity extends PageActivity {
                 "fr".equals(language) ? 1 : 0, i -> language = i == 1 ? "fr" : "en");
         if (!answer && chapterId != null) {
             page.section(getString(R.string.cover_what));
-            page.chips(Arrays.asList(getString(R.string.this_document), getString(R.string.this_section)), 0, i -> {
+            page.chips(Arrays.asList(getString(R.string.this_document), getString(R.string.this_section)), chapter ? 1 : 0, i -> {
                 chapter = i == 1;
                 renderSources();
             });
@@ -124,13 +128,19 @@ public class StudySetupActivity extends PageActivity {
             return;
         }
         sources.clear();
-        boolean ready = false;
+        // Every included PDF must be indexed: the server refuses a scope still processing.
+        boolean anyPdf = false;
+        boolean allIndexed = true;
         for (Material material : included()) {
             sources.small(material.title + " · " + getString(!material.pdf() ? R.string.not_used_pdf_only
                     : material.indexed ? R.string.indexed_pdf : R.string.indexing_pending));
-            ready |= material.pdf() && material.indexed;
+            if (material.pdf()) {
+                anyPdf = true;
+                allIndexed &= material.indexed;
+            }
         }
-        start.setEnabled("answer".equals(kind) || ready);
+        ready = "answer".equals(kind) || (anyPdf && allIndexed);
+        start.setEnabled(ready && !sending);
     }
 
     private void start() {
@@ -161,13 +171,15 @@ public class StudySetupActivity extends PageActivity {
             key = Backend.newKey();
         }
         lastPayload = json;
+        sending = true;
         start.setEnabled(false);
         String sent = key;
         load(() -> repository().send("POST", "/courses/" + courseId + "/study-jobs", request, sent), job -> {
             startActivity(new Intent(this, JobActivity.class).putExtra(JobActivity.ID, ((JSONObject) job).optString("id")));
             finish();
         }, error -> {
-            start.setEnabled(true);
+            sending = false;
+            start.setEnabled(ready);
             page.notice(Errors.text(this, error), Ui.Tone.ERROR);
             scrollToEnd();
         });

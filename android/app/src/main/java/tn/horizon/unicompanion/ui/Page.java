@@ -24,7 +24,6 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import tn.horizon.unicompanion.R;
 
@@ -199,7 +198,7 @@ public final class Page {
     }
 
     /** A row of Chip choices; {@code onSelect} gets the chosen index. */
-    public RadioGroup chips(List<? extends CharSequence> labels, int selected, Consumer<Integer> onSelect) {
+    public RadioGroup chips(List<? extends CharSequence> labels, int selected, OnSelect onSelect) {
         View scroll = inflater.inflate(R.layout.view_chip_row, root, false);
         RadioGroup group = scroll.findViewById(R.id.chips);
         for (int i = 0; i < labels.size(); i++) {
@@ -213,11 +212,16 @@ public final class Page {
         group.setOnCheckedChangeListener((radio, checked) -> {
             View chosen = radio.findViewById(checked);
             if (chosen != null) {
-                onSelect.accept((Integer) chosen.getTag());
+                onSelect.select((Integer) chosen.getTag());
             }
         });
         root.addView(scroll);
         return group;
+    }
+
+    /** A chip choice; java.util.function needs API 24. */
+    public interface OnSelect {
+        void select(int index);
     }
 
     public View add(View view) {
