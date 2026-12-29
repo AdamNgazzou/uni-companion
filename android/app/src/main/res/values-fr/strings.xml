@@ -261,7 +261,7 @@
     <string name="verify_hero">Regarde ta boîte de réception.</string>
     <string name="verify_subtitle">Ouvre le lien de confirmation dans ton e-mail, puis reviens te connecter.</string>
     <string name="where_belongs">Où est-ce que ça va ?</string>
-    <string name="you_suffix"> (toi)</string>
+    <string name="you_suffix">" (toi)"</string>
     <string name="your_message">Ton message</string>
     <string name="your_name">Ton nom</string>
     <string name="your_reply">Ta réponse</string>
@@ -272,8 +272,8 @@
         <item quantity="other">%d ressources. Rejoins le cours pour lire les supports et utiliser les outils d\'étude.</item>
     </plurals>
     <plurals name="pages">
-        <item quantity="one"> · %d page</item>
-        <item quantity="other"> · %d pages</item>
+        <item quantity="one">" · %d page"</item>
+        <item quantity="other">" · %d pages"</item>
     </plurals>
     <plurals name="replies">
         <item quantity="one">%d réponse</item>

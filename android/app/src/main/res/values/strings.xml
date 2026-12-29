@@ -269,7 +269,7 @@
     <string name="verify_hero">Check your inbox.</string>
     <string name="verify_subtitle">Open the confirmation link in your email, then come back to sign in.</string>
     <string name="where_belongs">Where does it belong?</string>
-    <string name="you_suffix"> (you)</string>
+    <string name="you_suffix">" (you)"</string>
     <string name="your_message">Your message</string>
     <string name="your_name">Your name</string>
     <string name="your_reply">Your reply</string>
@@ -280,8 +280,8 @@
         <item quantity="other">%d resources. Join to read the materials and use the study tools.</item>
     </plurals>
     <plurals name="pages">
-        <item quantity="one"> · %d page</item>
-        <item quantity="other"> · %d pages</item>
+        <item quantity="one">" · %d page"</item>
+        <item quantity="other">" · %d pages"</item>
     </plurals>
     <plurals name="replies">
         <item quantity="one">%d reply</item>

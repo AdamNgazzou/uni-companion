@@ -36,7 +36,9 @@ public class CompanionButton extends AppCompatButton {
         if (end != null) {
             float content = getPaint().measureText(getText().toString())
                     + getCompoundDrawablePadding() + end.getIntrinsicWidth();
-            int side = Math.round((getWidth() - content) / 2f);
+            // A few pixels of slack so rounding never pushes the label onto a second line.
+            int slack = Math.round(4 * getResources().getDisplayMetrics().density);
+            int side = (int) Math.floor((getWidth() - content) / 2f) - slack;
             if (side > basePaddingStart) {
                 start = side;
                 finish = side;

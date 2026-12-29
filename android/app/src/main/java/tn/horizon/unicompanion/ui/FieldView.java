@@ -8,6 +8,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.widget.EditText;
@@ -46,6 +47,11 @@ public class FieldView extends LinearLayout {
         input.setInputType(password
                 ? InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD
                 : inputType);
+        if ((inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) {
+            // Long text gets room to write, as the composer's 150-point message box.
+            input.setMinLines(5);
+            input.setGravity(Gravity.TOP | Gravity.START);
+        }
         if (maxLength > 0) {
             input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(maxLength)});
         }
