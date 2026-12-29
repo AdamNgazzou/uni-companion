@@ -1,37 +1,34 @@
 package tn.horizon.unicompanion;
 
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.BaseAdapter;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.List;
 
+import tn.horizon.unicompanion.ui.FieldView;
+import tn.horizon.unicompanion.ui.Ui;
+
+/** CourseScreen in features/courses.tsx, with the course app's audio, video and PDF manual. */
 public class CourseActivity extends BaseActivity {
     private CompanionDb database;
     private long courseId = -1;
     private MediaPlayer player;
-    private List<Models.Post> posts = new ArrayList<Models.Post>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,65 +39,54 @@ public class CourseActivity extends BaseActivity {
         }
         courseId = getIntent().getLongExtra(Session.COURSE_ID, -1);
         database = new CompanionDb(this);
-        Models.Course course = database.course(courseId);
+        Models.Course course = database.course(courseId, userId);
         if (course == null) {
             finish();
             return;
         }
-        TextView title = findViewById(R.id.title);
-        TextView description = findViewById(R.id.description);
-        title.setText(course.title);
-        description.setText(course.description);
+        Ui.header(this, getString(course.joined ? R.string.course_space : R.string.explore_course));
+        Ui.hero(findViewById(R.id.hero), course.title, getString(R.string.course_curated_subtitle), false);
+        ((TextView) findViewById(R.id.description)).setText(course.description);
+        ((TextView) findViewById(R.id.section_resources)).setText(R.string.resources);
+        ((TextView) findViewById(R.id.section_discussion)).setText(R.string.discussion);
         setTitle(course.title);
         bindEnroll();
         bindMaterials();
-        findViewById(R.id.send).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                sendPost();
-            }
-        });
+        findViewById(R.id.send).setOnClickListener(view -> sendPost());
         reloadPosts();
     }
 
     private void bindEnroll() {
-        final Button enroll = findViewById(R.id.enroll);
-        refreshEnrollLabel(enroll);
-        enroll.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (!AccessPolicy.canEnroll(role)) {
-                    return;
-                }
-                database.enroll(userId, courseId);
-                refreshEnrollLabel(enroll);
+        Button enroll = findViewById(R.id.enroll);
+        refreshEnrollment(enroll);
+        enroll.setOnClickListener(view -> {
+            if (!AccessPolicy.canEnroll(role)) {
+                return;
             }
+            database.enroll(userId, courseId);
+            refreshEnrollment(enroll);
         });
     }
 
-    private void refreshEnrollLabel(Button enroll) {
-        enroll.setText(database.isEnrolled(userId, courseId) ? R.string.enrolled : R.string.enroll);
+    /** Joining hides the button and says what changed, as the course preview does in the RN app. */
+    private void refreshEnrollment(Button enroll) {
+        boolean joined = database.isEnrolled(userId, courseId);
+        enroll.setVisibility(joined ? View.GONE : View.VISIBLE);
+        Ui.bindNotice(findViewById(R.id.joined), joined ? getString(R.string.joined_notice) : null,
+                Ui.Tone.SUCCESS);
+        Ui.header(this, getString(joined ? R.string.course_space : R.string.explore_course));
     }
 
     private void bindMaterials() {
         LinearLayout container = findViewById(R.id.materials);
         container.removeAllViews();
-        List<Models.Material> materials = database.materials(courseId);
-        for (int index = 0; index < materials.size(); index++) {
-            final Models.Material material = materials.get(index);
-            Button button = (Button) LayoutInflater.from(this).inflate(R.layout.material_button, container, false);
-            button.setText(labelFor(material.kind));
-            button.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    openMaterial(material);
-                }
-            });
-            container.addView(button);
+        for (Models.Material material : database.materials(courseId)) {
+            Ui.row(container, iconFor(material.kind), getString(labelFor(material.kind)),
+                    getString(detailFor(material.kind)), view -> openMaterial(material));
         }
     }
 
-    private int labelFor(String kind) {
+    private static int labelFor(String kind) {
         if ("audio".equals(kind)) {
             return R.string.material_audio;
         }
@@ -108,6 +94,26 @@ public class CourseActivity extends BaseActivity {
             return R.string.material_video;
         }
         return R.string.material_pdf;
+    }
+
+    private static int detailFor(String kind) {
+        if ("audio".equals(kind)) {
+            return R.string.material_audio_detail;
+        }
+        if ("video".equals(kind)) {
+            return R.string.material_video_detail;
+        }
+        return R.string.material_pdf_detail;
+    }
+
+    private static int iconFor(String kind) {
+        if ("audio".equals(kind)) {
+            return R.drawable.ic_headphones;
+        }
+        if ("video".equals(kind)) {
+            return R.drawable.ic_video;
+        }
+        return R.drawable.ic_file_text;
     }
 
     private void openMaterial(Models.Material material) {
@@ -130,6 +136,7 @@ public class CourseActivity extends BaseActivity {
 
     private void playVideo() {
         VideoView video = findViewById(R.id.video);
+        video.setVisibility(View.VISIBLE);
         String uri = "android.resource://" + getPackageName() + "/" + R.raw.intro;
         video.setVideoURI(Uri.parse(uri));
         video.start();
@@ -164,9 +171,9 @@ public class CourseActivity extends BaseActivity {
     }
 
     private void sendPost() {
-        EditText body = findViewById(R.id.body);
-        String text = body.getText().toString().trim();
-        if (text.length() == 0) {
+        FieldView body = findViewById(R.id.body);
+        String text = body.text();
+        if (text.isEmpty()) {
             return;
         }
         database.addPost(courseId, userId, text);
@@ -175,9 +182,16 @@ public class CourseActivity extends BaseActivity {
     }
 
     private void reloadPosts() {
-        posts = database.posts(courseId);
-        ListView list = findViewById(R.id.posts);
-        list.setAdapter(new PostAdapter());
+        LinearLayout list = findViewById(R.id.posts);
+        list.removeAllViews();
+        List<Models.Post> posts = database.posts(courseId);
+        boolean canDelete = AccessPolicy.canModerate(role);
+        for (Models.Post post : posts) {
+            list.addView(PostViews.inflate(list, post, canDelete, view -> confirmDelete(post.id)));
+        }
+        if (posts.isEmpty()) {
+            Ui.empty(list, getString(R.string.no_posts), getString(R.string.no_posts_body), null, null);
+        }
     }
 
     private void confirmDelete(final long postId) {
@@ -186,13 +200,10 @@ public class CourseActivity extends BaseActivity {
         }
         new AlertDialog.Builder(this)
                 .setMessage(R.string.confirm_delete)
-                .setPositiveButton(R.string.delete, new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface dialog, int which) {
-                        if (AccessPolicy.canModerate(role)) {
-                            database.deletePost(postId);
-                            reloadPosts();
-                        }
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    if (AccessPolicy.canModerate(role)) {
+                        database.deletePost(postId);
+                        reloadPosts();
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -223,42 +234,5 @@ public class CourseActivity extends BaseActivity {
             database.close();
         }
         super.onDestroy();
-    }
-
-    private final class PostAdapter extends BaseAdapter {
-        @Override
-        public int getCount() {
-            return posts.size();
-        }
-
-        @Override
-        public Object getItem(int position) {
-            return posts.get(position);
-        }
-
-        @Override
-        public long getItemId(int position) {
-            return posts.get(position).id;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View row = convertView;
-            if (row == null) {
-                row = LayoutInflater.from(CourseActivity.this).inflate(R.layout.row_post, parent, false);
-            }
-            final Models.Post post = posts.get(position);
-            TextView text = row.findViewById(R.id.post_text);
-            text.setText(post.author + ": " + post.body);
-            Button delete = row.findViewById(R.id.delete);
-            delete.setVisibility(AccessPolicy.canModerate(role) ? View.VISIBLE : View.GONE);
-            delete.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    confirmDelete(post.id);
-                }
-            });
-            return row;
-        }
     }
 }

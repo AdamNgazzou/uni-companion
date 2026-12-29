@@ -138,13 +138,20 @@ public final class CompanionDb extends SQLiteOpenHelper {
         }
     }
 
-    public List<Models.Course> courses() {
+    private static final String COURSE_COLUMNS = "courses.id, courses.title, courses.description, "
+            + "(SELECT COUNT(*) FROM materials WHERE materials.course_id = courses.id), "
+            + "EXISTS (SELECT 1 FROM enrollments WHERE enrollments.course_id = courses.id "
+            + "AND enrollments.user_id = ?)";
+
+    /** Every course, with its resource count and whether this person joined it. */
+    public List<Models.Course> courses(long userId) {
         List<Models.Course> result = new ArrayList<Models.Course>();
         Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT id, title, description FROM courses ORDER BY title", null);
+                "SELECT " + COURSE_COLUMNS + " FROM courses ORDER BY courses.title",
+                new String[]{Long.toString(userId)});
         try {
             while (cursor.moveToNext()) {
-                result.add(new Models.Course(cursor.getLong(0), cursor.getString(1), cursor.getString(2)));
+                result.add(readCourse(cursor));
             }
         } finally {
             cursor.close();
@@ -152,18 +159,51 @@ public final class CompanionDb extends SQLiteOpenHelper {
         return result;
     }
 
-    public Models.Course course(long id) {
+    public Models.Course course(long id, long userId) {
         Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT id, title, description FROM courses WHERE id = ?",
-                new String[]{Long.toString(id)});
+                "SELECT " + COURSE_COLUMNS + " FROM courses WHERE courses.id = ?",
+                new String[]{Long.toString(userId), Long.toString(id)});
         try {
-            if (!cursor.moveToFirst()) {
-                return null;
-            }
-            return new Models.Course(cursor.getLong(0), cursor.getString(1), cursor.getString(2));
+            return cursor.moveToFirst() ? readCourse(cursor) : null;
         } finally {
             cursor.close();
         }
+    }
+
+    private static Models.Course readCourse(Cursor cursor) {
+        return new Models.Course(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
+                cursor.getInt(3), cursor.getInt(4) == 1);
+    }
+
+    public int enrollmentCount(long userId) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM enrollments WHERE user_id = ?",
+                new String[]{Long.toString(userId)});
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    /** Latest messages across every course, newest first, for the Discuss tab. */
+    public List<Models.Post> recentPosts(int limit) {
+        List<Models.Post> result = new ArrayList<Models.Post>();
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT posts.id, users.name, posts.body, courses.id, courses.title FROM posts "
+                        + "JOIN users ON users.id = posts.author_id "
+                        + "JOIN courses ON courses.id = posts.course_id "
+                        + "ORDER BY posts.id DESC LIMIT ?",
+                new String[]{Integer.toString(limit)});
+        try {
+            while (cursor.moveToNext()) {
+                result.add(new Models.Post(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
+                        cursor.getLong(3), cursor.getString(4)));
+            }
+        } finally {
+            cursor.close();
+        }
+        return result;
     }
 
     public List<Models.User> users() {
@@ -227,7 +267,8 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 new String[]{Long.toString(courseId)});
         try {
             while (cursor.moveToNext()) {
-                result.add(new Models.Post(cursor.getLong(0), cursor.getString(1), cursor.getString(2)));
+                result.add(new Models.Post(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
+                        courseId, null));
             }
         } finally {
             cursor.close();

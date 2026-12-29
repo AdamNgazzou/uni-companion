@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tokens from mobile/src/theme.ts, plus the few literal colours mobile/src/ui.tsx uses. -->
 <resources>
     <color name="blue">#075BFF</color>
     <color name="blue_dark">#0343C2</color>
+    <color name="blue_soft">#ECF2FF</color>
     <color name="ink">#10153D</color>
     <color name="muted">#626D8C</color>
+    <color name="line">#E5EAF3</color>
+    <color name="white">#FFFFFF</color>
     <color name="canvas">#F8FAFF</color>
     <color name="orange">#FF982E</color>
-    <color name="white">#FFFFFF</color>
+    <color name="orange_soft">#FFF1DD</color>
+    <color name="green">#14754D</color>
+    <color name="green_soft">#E9F8EF</color>
+    <color name="red">#BD354A</color>
+    <color name="red_soft">#FFF0F2</color>
+    <color name="input_border">#DCE3EF</color>
+    <color name="secondary_edge">#CFDCFA</color>
+    <color name="selected_border">#C6D7FF</color>
+    <color name="student_brown">#8B5616</color>
 </resources>

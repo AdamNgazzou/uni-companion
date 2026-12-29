@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="FieldView">
+        <attr name="label" format="string|reference" />
+        <attr name="password" format="boolean" />
+        <attr name="android:inputType" />
+        <attr name="android:maxLength" />
+        <attr name="android:imeOptions" />
+    </declare-styleable>
+</resources>

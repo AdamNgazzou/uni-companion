@@ -1,40 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copy follows mobile/src (features/*.tsx) so both apps say the same things. -->
 <resources>
     <string name="app_name">Uni Companion</string>
-    <string name="login_title">Horizon University</string>
-    <string name="email">Email</string>
+    <string name="university">Horizon University</string>
+    <string name="logo_description">Uni Companion</string>
+    <string name="mascot_description">Uni Companion\'s orange star holding a notebook</string>
+    <string name="go_back">Go back</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="clear_search">Clear search</string>
+    <string name="activity">Activity</string>
+
+    <!-- Welcome and sign-in (features/auth-screen.tsx) -->
+    <string name="welcome_title">Big ideas.\nLittle breakthroughs.</string>
+    <string name="welcome_body">Your university courses, clearer explanations and practice that helps things click.</string>
+    <string name="get_started">Let’s get started</string>
+    <string name="have_account">I already have an account</string>
+    <string name="back">Back</string>
+    <string name="login_hero">Good to see you.</string>
+    <string name="login_subtitle">A little progress starts here.</string>
+    <string name="email">Email address</string>
     <string name="password">Password</string>
     <string name="login">Sign in</string>
     <string name="login_error">Check the email and password.</string>
-    <string name="demo_accounts">Student: amina.benali@horizon.tn / Student123\nAdministrator: sami.trabelsi@horizon.tn / Admin123</string>
-    <string name="welcome">Hello %1$s\n%2$s</string>
-    <string name="courses">Courses</string>
-    <string name="administrator">Administrator</string>
-    <string name="role_student">Student</string>
-    <string name="role_admin">Administrator</string>
+    <string name="demo_accounts">Demo accounts\nStudent: amina.benali@horizon.tn / Student123\nAdministrator: sami.trabelsi@horizon.tn / Admin123</string>
+
+    <!-- Tabs -->
+    <string name="tab_learn">Learn</string>
+    <string name="tab_discuss">Discuss</string>
+    <string name="tab_you">You</string>
+
+    <!-- Learn (features/courses.tsx) -->
+    <string name="learn_hero">A little progress, %1$s?</string>
+    <string name="learn_subtitle">Your next ‘oh, I get it’ starts here.</string>
+    <string name="friend">friend</string>
+    <string name="your_courses">Your courses</string>
+    <string name="find_course">Find a course…</string>
+    <string name="my_courses">My courses</string>
+    <string name="discover">Discover</string>
+    <string name="discover_hint">Explore a course, then choose whether to join.</string>
+    <string name="admin_curated">Admin curated</string>
+    <plurals name="resources_count">
+        <item quantity="one">%1$s · %2$d resource</item>
+        <item quantity="other">%1$s · %2$d resources</item>
+    </plurals>
+    <string name="no_matches">No matches yet.</string>
+    <string name="no_matches_body">Try another course title.</string>
+    <string name="semester_starts">Your semester starts here.</string>
+    <string name="semester_starts_body">Discover courses and join the ones you’re studying.</string>
+    <string name="explore_courses">Explore courses</string>
+
+    <!-- Course space -->
+    <string name="course_space">Course space</string>
+    <string name="explore_course">Explore this course</string>
+    <string name="course_curated_subtitle">Admin curated · Horizon University</string>
     <string name="enroll">Join this course</string>
     <string name="enrolled">Joined</string>
+    <string name="joined_notice">You joined this course. Its resources and discussion are open to you.</string>
+    <string name="resources">Resources</string>
+    <string name="material_pdf">Course manual (PDF)</string>
+    <string name="material_pdf_detail">Opens in your PDF reader</string>
+    <string name="material_audio">Welcome audio</string>
+    <string name="material_audio_detail">Plays on this phone</string>
+    <string name="material_video">Introduction video</string>
+    <string name="material_video_detail">Plays below</string>
+    <string name="open_manual">Open the manual</string>
+    <string name="manual_missing">No application can open the PDF. The file is still in the app assets.</string>
     <string name="discussion">Discussion</string>
-    <string name="post_hint">Write a message</string>
+    <string name="post_label">Ask or share something</string>
     <string name="send">Send</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
     <string name="confirm_delete">Delete this message?</string>
-    <string name="users">Accounts</string>
+    <string name="no_posts">No messages yet.</string>
+    <string name="no_posts_body">Start the conversation for this course.</string>
+
+    <!-- Discuss tab -->
+    <string name="discuss_title">Discuss</string>
+    <string name="discuss_hero">Ask, answer, help it click.</string>
+    <string name="discuss_subtitle">Latest messages from your course spaces.</string>
+    <string name="discuss_empty">The conversation starts with you.</string>
+    <string name="discuss_empty_body">Open a course and ask the first question.</string>
+
+    <!-- You tab (features/personal.tsx) -->
+    <string name="your_corner">Your corner</string>
+    <string name="make_progress">Make progress your way</string>
+    <string name="row_courses">My courses</string>
+    <plurals name="row_courses_detail">
+        <item quantity="one">%d space to learn together</item>
+        <item quantity="other">%d spaces to learn together</item>
+    </plurals>
+    <!-- The language this file is in, shown on the Language row. -->
+    <string name="language_name">English</string>
+    <string name="row_language">Language</string>
+    <string name="row_add_course">Add a course</string>
+    <string name="row_add_course_detail">Publish an admin-curated course space</string>
+    <string name="university_notice">Your account belongs to Horizon University. Course recognition means admin reviewed, rather than university accreditation.</string>
+    <string name="sign_out">Sign out on this device</string>
+    <string name="role_student">Student</string>
+    <string name="role_admin">Administrator</string>
+    <string name="english">English</string>
+    <string name="french">Français</string>
+
+    <!-- Admin -->
     <string name="new_course">New course</string>
+    <string name="admin_hero">Add a course space.</string>
+    <string name="admin_subtitle">It appears as admin curated for every student.</string>
     <string name="course_title">Course title</string>
     <string name="course_description">Description</string>
     <string name="add_course">Add course</string>
     <string name="course_required">A title and a description are required.</string>
-    <string name="course_added">Course saved.</string>
+    <string name="course_added">Course saved. Students can find it in Discover.</string>
     <string name="not_admin">Only an administrator can open this screen.</string>
-    <string name="open_manual">Open the manual</string>
-    <string name="manual_missing">No application can open the PDF. The file is still in the app assets.</string>
-    <string name="material_pdf">Course manual (PDF)</string>
-    <string name="material_audio">Welcome audio</string>
-    <string name="material_video">Introduction video</string>
-    <string name="english">English</string>
-    <string name="french">Français</string>
-    <string name="logout">Log out</string>
-    <string name="logo_description">Uni Companion mark</string>
+    <string name="users">Accounts</string>
 </resources>

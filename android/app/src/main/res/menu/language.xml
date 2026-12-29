@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opened from the Language row in the You tab. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_english"
+        android:title="@string/english" />
+    <item
+        android:id="@+id/action_french"
+        android:title="@string/french" />
+</menu>
