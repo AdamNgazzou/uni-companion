@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The reader's current PDF, shared with other apps through FileProvider. -->
 <paths>
     <cache-path
-        name="manuals"
-        path="manuals/" />
+        name="reader"
+        path="reader/" />
 </paths>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tn.horizon.unicompanion.ui.CompanionButton xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Button.Primary"
+    android:layout_marginTop="8dp" />

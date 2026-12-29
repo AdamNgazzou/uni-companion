@@ -5,10 +5,11 @@ import android.content.Intent;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import tn.horizon.unicompanion.data.Account;
+import tn.horizon.unicompanion.data.Repository;
+
 public abstract class BaseActivity extends AppCompatActivity {
-    protected long userId = -1;
-    protected String userName = "";
-    protected String email = "";
+    protected Account account;
     protected String role = "";
 
     @Override
@@ -16,51 +17,39 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.attachBaseContext(LocaleHelper.wrap(newBase));
     }
 
+    /** False, and back to sign-in, when nobody is signed in (or the session just ended). */
     protected boolean readSession() {
-        userId = getIntent().getLongExtra(Session.USER_ID, -1);
-        userName = valueOrEmpty(getIntent().getStringExtra(Session.NAME));
-        email = valueOrEmpty(getIntent().getStringExtra(Session.EMAIL));
-        role = valueOrEmpty(getIntent().getStringExtra(Session.ROLE));
-        if (userId < 0) {
-            startActivity(new Intent(this, LoginActivity.class));
+        account = CompanionApp.of(this).account();
+        if (account == null) {
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
             finish();
             return false;
         }
+        role = account.profile.role();
         return true;
     }
 
-    protected void copySession(Intent intent) {
-        intent.putExtra(Session.USER_ID, userId);
-        intent.putExtra(Session.NAME, userName);
-        intent.putExtra(Session.EMAIL, email);
-        intent.putExtra(Session.ROLE, role);
+    public Account account() {
+        return account;
     }
 
-    /** Explicit intent to another screen, carrying the signed-in person. */
-    public Intent sessionIntent(Class<?> screen) {
-        Intent intent = new Intent(this, screen);
-        copySession(intent);
-        return intent;
-    }
-
-    public long userId() {
-        return userId;
-    }
-
-    public String userName() {
-        return userName;
-    }
-
-    public String email() {
-        return email;
+    public Repository repository() {
+        return account.repository;
     }
 
     public String role() {
         return role;
     }
 
+    public CompanionApp app() {
+        return CompanionApp.of(this);
+    }
+
     /** Back to sign-in with a fresh task, so Back can't return to a signed-in screen. */
     public void signOut() {
+        app().signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
@@ -72,7 +61,8 @@ public abstract class BaseActivity extends AppCompatActivity {
         recreate();
     }
 
-    private static String valueOrEmpty(String value) {
-        return value == null ? "" : value;
+    /** Runs {@code work} off the main thread and delivers to this screen while it exists. */
+    public <T> void load(Tasks.Work<T> work, Tasks.Done<T> done, Tasks.Failed failed) {
+        Tasks.run(this, app(), work, done, failed);
     }
 }

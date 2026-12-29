@@ -102,6 +102,10 @@
             android:text="@string/discover_hint"
             android:visibility="gone" />
 
+        <include
+            android:id="@+id/state"
+            layout="@layout/view_state" />
+
         <LinearLayout
             android:id="@+id/courses"
             android:layout_width="match_parent"

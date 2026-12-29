@@ -11,7 +11,7 @@ import java.util.List;
 
 public final class CompanionDb extends SQLiteOpenHelper {
     private static final String NAME = "unicompanion.db";
-    private static final int VERSION = 1;
+    private static final int VERSION = 3;
 
     public CompanionDb(Context context) {
         super(context.getApplicationContext(), NAME, null, VERSION);
@@ -45,6 +45,11 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 + "course_id INTEGER NOT NULL,"
                 + "author_id INTEGER NOT NULL,"
                 + "body TEXT NOT NULL,"
+                + "parent_id INTEGER,"
+                + "title TEXT,"
+                + "kind TEXT NOT NULL DEFAULT 'Discussion',"
+                + "anonymous INTEGER NOT NULL DEFAULT 0,"
+                + "created_at INTEGER NOT NULL DEFAULT 0,"
                 + "FOREIGN KEY (course_id) REFERENCES courses(id),"
                 + "FOREIGN KEY (author_id) REFERENCES users(id))");
         db.execSQL("CREATE TABLE materials ("
@@ -54,17 +59,59 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 + "kind TEXT NOT NULL,"
                 + "FOREIGN KEY (course_id) REFERENCES courses(id))");
         db.execSQL("CREATE INDEX index_posts_course ON posts(course_id)");
+        createResponseCache(db);
         seed(db);
+    }
+
+    /** Version 2: the server responses kept per account for offline reading. */
+    private static void createResponseCache(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE response_cache ("
+                + "account_id TEXT NOT NULL,"
+                + "path TEXT NOT NULL,"
+                + "body TEXT NOT NULL,"
+                + "fetched_at INTEGER NOT NULL,"
+                + "PRIMARY KEY (account_id, path))");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS materials");
-        db.execSQL("DROP TABLE IF EXISTS posts");
-        db.execSQL("DROP TABLE IF EXISTS enrollments");
-        db.execSQL("DROP TABLE IF EXISTS courses");
-        db.execSQL("DROP TABLE IF EXISTS users");
-        onCreate(db);
+        // Adds tables only, so the demo accounts, courses and messages survive an update.
+        if (oldVersion < 2) {
+            createResponseCache(db);
+        }
+        // Version 3: messages become threads and replies, as in the community API.
+        if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE posts ADD COLUMN parent_id INTEGER");
+            db.execSQL("ALTER TABLE posts ADD COLUMN title TEXT");
+            db.execSQL("ALTER TABLE posts ADD COLUMN kind TEXT NOT NULL DEFAULT 'Discussion'");
+            db.execSQL("ALTER TABLE posts ADD COLUMN anonymous INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE posts ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0");
+        }
+    }
+
+    public void putResponse(String account, String path, String body) {
+        ContentValues values = new ContentValues();
+        values.put("account_id", account);
+        values.put("path", path);
+        values.put("body", body);
+        values.put("fetched_at", System.currentTimeMillis());
+        getWritableDatabase().insertWithOnConflict("response_cache", null, values,
+                SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    public String response(String account, String path) {
+        Cursor cursor = getReadableDatabase().rawQuery(
+                "SELECT body FROM response_cache WHERE account_id = ? AND path = ?",
+                new String[]{account, path});
+        try {
+            return cursor.moveToFirst() ? cursor.getString(0) : null;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    public void clearResponses(String account) {
+        getWritableDatabase().delete("response_cache", "account_id = ?", new String[]{account});
     }
 
     private void seed(SQLiteDatabase db) {
@@ -76,8 +123,10 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 "Supervised learning: classification predicts a category, regression predicts a number.");
         addMaterials(db, mobile);
         addMaterials(db, learning);
-        insertPost(db, learning, student, "What is the difference between classification and regression?");
-        insertPost(db, learning, admin, "Classification predicts a category. Regression predicts a number.");
+        long question = insertPost(db, learning, student, null, "Classification or regression?",
+                "What is the difference between classification and regression?", "Question");
+        insertPost(db, learning, admin, question, null,
+                "Classification predicts a category. Regression predicts a number.", "Discussion");
         enroll(db, student, learning);
     }
 
@@ -111,12 +160,23 @@ public final class CompanionDb extends SQLiteOpenHelper {
         db.insert("materials", null, values);
     }
 
-    private void insertPost(SQLiteDatabase db, long courseId, long authorId, String body) {
+    private static long insertPost(SQLiteDatabase db, long courseId, long authorId, Long parentId, String title,
+                                   String body, String kind) {
+        return insertPost(db, courseId, authorId, parentId, title, body, kind, false);
+    }
+
+    private static long insertPost(SQLiteDatabase db, long courseId, long authorId, Long parentId, String title,
+                                   String body, String kind, boolean anonymous) {
         ContentValues values = new ContentValues();
         values.put("course_id", courseId);
         values.put("author_id", authorId);
+        values.put("parent_id", parentId);
+        values.put("title", title);
         values.put("body", body);
-        db.insert("posts", null, values);
+        values.put("kind", kind);
+        values.put("anonymous", anonymous ? 1 : 0);
+        values.put("created_at", System.currentTimeMillis());
+        return db.insert("posts", null, values);
     }
 
     public Models.User findUser(String email, String password) {
@@ -186,26 +246,6 @@ public final class CompanionDb extends SQLiteOpenHelper {
         }
     }
 
-    /** Latest messages across every course, newest first, for the Discuss tab. */
-    public List<Models.Post> recentPosts(int limit) {
-        List<Models.Post> result = new ArrayList<Models.Post>();
-        Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT posts.id, users.name, posts.body, courses.id, courses.title FROM posts "
-                        + "JOIN users ON users.id = posts.author_id "
-                        + "JOIN courses ON courses.id = posts.course_id "
-                        + "ORDER BY posts.id DESC LIMIT ?",
-                new String[]{Integer.toString(limit)});
-        try {
-            while (cursor.moveToNext()) {
-                result.add(new Models.Post(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
-                        cursor.getLong(3), cursor.getString(4)));
-            }
-        } finally {
-            cursor.close();
-        }
-        return result;
-    }
-
     public List<Models.User> users() {
         List<Models.User> result = new ArrayList<Models.User>();
         Cursor cursor = getReadableDatabase().rawQuery(
@@ -258,17 +298,76 @@ public final class CompanionDb extends SQLiteOpenHelper {
         return result;
     }
 
-    public List<Models.Post> posts(long courseId) {
-        List<Models.Post> result = new ArrayList<Models.Post>();
-        Cursor cursor = getReadableDatabase().rawQuery(
-                "SELECT posts.id, users.name, posts.body FROM posts "
-                        + "JOIN users ON users.id = posts.author_id "
-                        + "WHERE posts.course_id = ? ORDER BY posts.id",
-                new String[]{Long.toString(courseId)});
+    private static final String POST_COLUMNS = "posts.id, posts.parent_id, posts.course_id, courses.title, "
+            + "posts.author_id, users.name, COALESCE(posts.title, ''), posts.body, posts.kind, posts.anonymous, "
+            + "posts.created_at, (SELECT COUNT(*) FROM posts AS replies WHERE replies.parent_id = posts.id), "
+            + "COALESCE((SELECT thread.author_id FROM posts AS thread WHERE thread.id = posts.parent_id), posts.author_id) "
+            + "FROM posts JOIN users ON users.id = posts.author_id JOIN courses ON courses.id = posts.course_id ";
+
+    /** Threads, newest first, optionally for one course or kind. Old messages have no title. */
+    public List<Models.Post> threads(Long courseId, String kind, int offset, int limit) {
+        List<String> args = new ArrayList<>();
+        String where = threadFilter(courseId, kind, args);
+        args.add(Integer.toString(limit));
+        args.add(Integer.toString(offset));
+        return readPosts(getReadableDatabase().rawQuery("SELECT " + POST_COLUMNS + where
+                + " ORDER BY posts.id DESC LIMIT ? OFFSET ?", args.toArray(new String[0])));
+    }
+
+    public int threadCount(Long courseId, String kind) {
+        List<String> args = new ArrayList<>();
+        String where = threadFilter(courseId, kind, args);
+        return count("SELECT COUNT(*) FROM posts " + where, args);
+    }
+
+    private static String threadFilter(Long courseId, String kind, List<String> args) {
+        StringBuilder where = new StringBuilder("WHERE posts.parent_id IS NULL");
+        if (courseId != null) {
+            where.append(" AND posts.course_id = ?");
+            args.add(Long.toString(courseId));
+        }
+        if (kind != null && !kind.isEmpty()) {
+            where.append(" AND posts.kind = ?");
+            args.add(kind);
+        }
+        return where.toString();
+    }
+
+    public Models.Post post(long id) {
+        List<Models.Post> found = readPosts(getReadableDatabase().rawQuery(
+                "SELECT " + POST_COLUMNS + "WHERE posts.id = ?", new String[]{Long.toString(id)}));
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    public List<Models.Post> replies(long threadId, int offset, int limit) {
+        return readPosts(getReadableDatabase().rawQuery("SELECT " + POST_COLUMNS
+                + "WHERE posts.parent_id = ? ORDER BY posts.id LIMIT ? OFFSET ?",
+                new String[]{Long.toString(threadId), Integer.toString(limit), Integer.toString(offset)}));
+    }
+
+    public int replyCount(long threadId) {
+        List<String> args = new ArrayList<>();
+        args.add(Long.toString(threadId));
+        return count("SELECT COUNT(*) FROM posts WHERE parent_id = ?", args);
+    }
+
+    private int count(String sql, List<String> args) {
+        Cursor cursor = getReadableDatabase().rawQuery(sql, args.toArray(new String[0]));
+        try {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        } finally {
+            cursor.close();
+        }
+    }
+
+    private static List<Models.Post> readPosts(Cursor cursor) {
+        List<Models.Post> result = new ArrayList<>();
         try {
             while (cursor.moveToNext()) {
-                result.add(new Models.Post(cursor.getLong(0), cursor.getString(1), cursor.getString(2),
-                        courseId, null));
+                result.add(new Models.Post(cursor.getLong(0), cursor.isNull(1) ? null : cursor.getLong(1),
+                        cursor.getLong(2), cursor.getString(3), cursor.getLong(4), cursor.getString(5),
+                        cursor.getString(6), cursor.getString(7), cursor.getString(8), cursor.getInt(9) == 1,
+                        cursor.getLong(10), cursor.getInt(11), cursor.getLong(12)));
             }
         } finally {
             cursor.close();
@@ -276,17 +375,16 @@ public final class CompanionDb extends SQLiteOpenHelper {
         return result;
     }
 
-    public void addPost(long courseId, long authorId, String body) {
-        SQLiteDatabase db = getWritableDatabase();
-        ContentValues values = new ContentValues();
-        values.put("course_id", courseId);
-        values.put("author_id", authorId);
-        values.put("body", body.trim());
-        db.insert("posts", null, values);
+    public long addPost(long courseId, long authorId, Long parentId, String title, String body, String kind,
+                        boolean anonymous) {
+        return insertPost(getWritableDatabase(), courseId, authorId, parentId, title, body.trim(), kind, anonymous);
     }
 
+    /** Deleting a thread removes its replies too. */
     public void deletePost(long postId) {
-        getWritableDatabase().delete("posts", "id = ?", new String[]{Long.toString(postId)});
+        SQLiteDatabase db = getWritableDatabase();
+        db.delete("posts", "parent_id = ?", new String[]{Long.toString(postId)});
+        db.delete("posts", "id = ?", new String[]{Long.toString(postId)});
     }
 
     public long addCourse(String title, String description) {

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Composer in features/community.tsx: a new thread, a reply, or an edit. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/Page">
+
+            <include layout="@layout/view_header" />
+
+            <TextView
+                android:id="@+id/heading"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/replying_to"
+                style="@style/Text.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:visibility="gone" />
+
+            <tn.horizon.unicompanion.ui.FieldView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:inputType="textCapSentences"
+                android:maxLength="180"
+                app:label="@string/post_title" />
+
+            <LinearLayout
+                android:id="@+id/new_thread"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <RadioGroup
+                    android:id="@+id/kinds"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/kind_question"
+                        style="@style/Chip"
+                        android:text="@string/kind_question" />
+
+                    <RadioButton
+                        android:id="@+id/kind_tip"
+                        style="@style/Chip"
+                        android:text="@string/kind_tip" />
+
+                    <RadioButton
+                        android:id="@+id/kind_discussion"
+                        style="@style/Chip"
+                        android:text="@string/kind_discussion" />
+                </RadioGroup>
+
+                <include
+                    android:id="@+id/section_where"
+                    layout="@layout/view_section" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:scrollbars="none">
+
+                    <RadioGroup
+                        android:id="@+id/courses"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <tn.horizon.unicompanion.ui.FieldView
+                android:id="@+id/body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:inputType="textMultiLine|textCapSentences"
+                android:maxLength="8000"
+                app:label="@string/your_message" />
+
+            <TextView
+                android:id="@+id/count"
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <LinearLayout
+                android:id="@+id/anonymous"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:background="@drawable/bg_toggle"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:id="@+id/anonymous_icon"
+                    android:layout_width="@dimen/icon"
+                    android:layout_height="@dimen/icon"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_user_round"
+                    app:tint="@color/blue" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Text.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/post_anonymously" />
+
+                    <TextView
+                        android:id="@+id/anonymous_detail"
+                        style="@style/Text.Small"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/anonymous_check"
+                    android:layout_width="@dimen/icon"
+                    android:layout_height="@dimen/icon"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_check"
+                    android:visibility="invisible"
+                    app:tint="@color/blue" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/anonymous_note"
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_small"
+                android:text="@string/anonymous_note"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/edit_note"
+                layout="@layout/view_notice"
+                android:visibility="gone" />
+
+            <TextView
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/draft_note" />
+
+            <tn.horizon.unicompanion.ui.CompanionButton
+                android:id="@+id/discard"
+                style="@style/Button.Quiet"
+                android:layout_marginTop="@dimen/gap_small"
+                android:text="@string/discard_draft" />
+
+            <include
+                android:id="@+id/error"
+                layout="@layout/view_notice"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_footer"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp">
+
+        <tn.horizon.unicompanion.ui.CompanionButton
+            android:id="@+id/submit"
+            style="@style/Button.Primary"
+            android:drawableEnd="@drawable/ic_send" />
+    </LinearLayout>
+</LinearLayout>

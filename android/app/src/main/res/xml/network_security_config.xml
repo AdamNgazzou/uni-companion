@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The .NET API runs on the PC over plain HTTP during development (emulator 10.0.2.2 or the
+     PC's address on the Wi-Fi), so cleartext is allowed. Use https for a hosted server. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

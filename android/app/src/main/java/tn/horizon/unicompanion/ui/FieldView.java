@@ -90,6 +90,11 @@ public class FieldView extends LinearLayout {
         dispatchThawSelfOnly(container);
     }
 
+    public void setLabel(CharSequence text) {
+        ((TextView) findViewById(R.id.field_label)).setText(text);
+        input.setContentDescription(text);
+    }
+
     public EditText input() {
         return input;
     }

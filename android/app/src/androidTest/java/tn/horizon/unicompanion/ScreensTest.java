@@ -43,10 +43,14 @@ public class ScreensTest {
 
     @Test
     public void welcomeAndSignIn() throws IOException {
+        CompanionApp.of(context).signOut();
         try (ActivityScenario<LoginActivity> scenario = ActivityScenario.launch(LoginActivity.class)) {
             capture("01-welcome");
             scenario.onActivity(a -> a.findViewById(R.id.have_account).performClick());
             capture("02-sign-in");
+            scenario.onActivity(a -> a.findViewById(R.id.back).performClick());
+            scenario.onActivity(a -> a.findViewById(R.id.start).performClick());
+            capture("02-register");
         }
     }
 
@@ -67,7 +71,7 @@ public class ScreensTest {
 
     @Test
     public void courseSpace() throws IOException {
-        Intent intent = student(CourseActivity.class).putExtra(Session.COURSE_ID, 2L);
+        Intent intent = student(CourseActivity.class).putExtra(Session.COURSE_ID, "2");
         try (ActivityScenario<CourseActivity> scenario = ActivityScenario.launch(intent)) {
             capture("07-course");
             scrollToEnd(scenario);
@@ -87,6 +91,27 @@ public class ScreensTest {
     }
 
     @Test
+    public void discussion() throws IOException {
+        try (ActivityScenario<ThreadActivity> scenario = ActivityScenario.launch(
+                student(ThreadActivity.class).putExtra(ThreadActivity.ID, "1"))) {
+            capture("11-thread");
+        }
+        try (ActivityScenario<ComposeActivity> scenario = ActivityScenario.launch(student(ComposeActivity.class))) {
+            capture("12-compose");
+        }
+        Intent reader = student(ReaderActivity.class)
+                .putExtra(Session.MATERIAL_ID, "pdf-2").putExtra(Session.VERSION_ID, "demo");
+        try (ActivityScenario<ReaderActivity> scenario = ActivityScenario.launch(reader)) {
+            capture("13-reader");
+        }
+        Intent material = student(MaterialActivity.class).putExtra(Session.MATERIAL_ID, "pdf-2")
+                .putExtra(Session.VERSION_ID, "demo").putExtra(Session.TITLE, "Course manual (PDF)");
+        try (ActivityScenario<MaterialActivity> scenario = ActivityScenario.launch(material)) {
+            capture("14-material");
+        }
+    }
+
+    @Test
     public void french() throws IOException {
         LocaleHelper.setLanguage(context, "fr");
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(student(MainActivity.class))) {
@@ -94,20 +119,19 @@ public class ScreensTest {
         }
     }
 
+    /** The demo accounts, signed in the way LoginActivity does when no server answers. */
     private Intent student(Class<? extends Activity> screen) {
-        return session(screen, 1L, "Amina Ben Ali", "amina.benali@horizon.tn", AccessPolicy.STUDENT);
+        return session(screen, "amina.benali@horizon.tn", "Student123");
     }
 
     private Intent admin(Class<? extends Activity> screen) {
-        return session(screen, 2L, "Sami Trabelsi", "sami.trabelsi@horizon.tn", AccessPolicy.ADMIN);
+        return session(screen, "sami.trabelsi@horizon.tn", "Admin123");
     }
 
-    private Intent session(Class<? extends Activity> screen, long id, String name, String email, String role) {
-        return new Intent(context, screen)
-                .putExtra(Session.USER_ID, id)
-                .putExtra(Session.NAME, name)
-                .putExtra(Session.EMAIL, email)
-                .putExtra(Session.ROLE, role);
+    private Intent session(Class<? extends Activity> screen, String email, String password) {
+        CompanionApp app = CompanionApp.of(context);
+        app.signedInToDemo(app.database().findUser(email, password));
+        return new Intent(context, screen);
     }
 
     private static void selectTab(ActivityScenario<MainActivity> scenario, int tab) {

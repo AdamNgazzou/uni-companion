@@ -1,5 +1,6 @@
 package tn.horizon.unicompanion;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,12 +11,12 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 
+import tn.horizon.unicompanion.data.Account;
 import tn.horizon.unicompanion.ui.Ui;
 
 /** ProfileScreen in features/personal.tsx. */
-public class YouFragment extends Fragment {
+public class YouFragment extends TabFragment {
     private View root;
 
     @Nullable
@@ -23,44 +24,36 @@ public class YouFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         root = inflater.inflate(R.layout.fragment_you, container, false);
-        MainActivity activity = (MainActivity) requireActivity();
+        Account account = base().account();
         Ui.header(root.findViewById(R.id.header), getString(R.string.your_corner), null);
-        String role = getString(AccessPolicy.isAdmin(activity.role()) ? R.string.role_admin : R.string.role_student);
-        Ui.hero(root.findViewById(R.id.hero), activity.userName(),
-                getString(R.string.university) + " · " + role, true);
-        ((TextView) root.findViewById(R.id.email)).setText(activity.email());
+        String subtitle = account.profile.university.isEmpty() ? getString(R.string.university)
+                : account.profile.university;
+        if (account.demo()) {
+            subtitle += " · " + getString(R.string.demo_mode);
+        }
+        Ui.hero(root.findViewById(R.id.hero), account.profile.displayName, subtitle, true);
+        ((TextView) root.findViewById(R.id.email)).setText(account.profile.email);
         ((TextView) root.findViewById(R.id.section_progress)).setText(R.string.make_progress);
         Ui.bindNotice(root.findViewById(R.id.notice), getString(R.string.university_notice), Ui.Tone.INFO);
-        root.findViewById(R.id.sign_out).setOnClickListener(v -> activity.signOut());
+        root.findViewById(R.id.sign_out).setOnClickListener(v -> base().signOut());
         return root;
     }
 
     @Override
-    public void onHiddenChanged(boolean hidden) {
-        if (!hidden) {
-            refresh();
-        }
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        refresh();
-    }
-
-    private void refresh() {
-        MainActivity activity = (MainActivity) requireActivity();
+    protected void refresh() {
+        Account account = base().account();
         LinearLayout rows = root.findViewById(R.id.rows);
         rows.removeAllViews();
-        int joined = activity.database().enrollmentCount(activity.userId());
-        Ui.row(rows, R.drawable.ic_graduation_cap, getString(R.string.row_courses),
-                getResources().getQuantityString(R.plurals.row_courses_detail, joined, joined), null);
         Ui.row(rows, R.drawable.ic_settings, getString(R.string.row_language),
                 getString(R.string.language_name), this::chooseLanguage);
-        if (AccessPolicy.canAddCourse(activity.role())) {
+        if (!account.demo()) {
+            Ui.row(rows, R.drawable.ic_external_link, getString(R.string.row_server),
+                    base().app().server().origin(), v -> ServerDialog.show(base(), base()::signOut));
+        }
+        if (AccessPolicy.canAddCourse(base().role())) {
             Ui.row(rows, R.drawable.ic_shield_check, getString(R.string.row_add_course),
                     getString(R.string.row_add_course_detail),
-                    v -> startActivity(activity.sessionIntent(AdminActivity.class)));
+                    v -> startActivity(new Intent(requireContext(), AdminActivity.class)));
         }
     }
 
@@ -69,8 +62,7 @@ public class YouFragment extends Fragment {
         PopupMenu menu = new PopupMenu(requireContext(), anchor);
         menu.getMenuInflater().inflate(R.menu.language, menu.getMenu());
         menu.setOnMenuItemClickListener(item -> {
-            ((MainActivity) requireActivity()).setLanguage(
-                    item.getItemId() == R.id.action_french ? "fr" : "en");
+            base().setLanguage(item.getItemId() == R.id.action_french ? "fr" : "en");
             return true;
         });
         menu.show();

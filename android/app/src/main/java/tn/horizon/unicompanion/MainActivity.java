@@ -1,5 +1,6 @@
 package tn.horizon.unicompanion;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
@@ -13,7 +14,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
  * while its content changes; every other screen is its own Activity.
  */
 public class MainActivity extends BaseActivity {
-    private CompanionDb database;
+    private BottomNavigationView tabs;
+    private String pendingCourse;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,15 +24,40 @@ public class MainActivity extends BaseActivity {
         if (!readSession()) {
             return;
         }
-        database = new CompanionDb(this);
-        BottomNavigationView tabs = findViewById(R.id.tabs);
+        tabs = findViewById(R.id.tabs);
         tabs.setOnItemSelectedListener(item -> {
             show(item.getItemId());
             return true;
         });
         tabs.setOnItemReselectedListener(item -> { });
         if (savedInstanceState == null) {
-            show(R.id.tab_learn);
+            open(getIntent());
+        }
+    }
+
+    /** A course's "Course discussions" row comes back here with the Discuss tab and its course. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        open(intent);
+    }
+
+    private void open(Intent intent) {
+        int tab = intent.getIntExtra(Session.TAB, R.id.tab_learn);
+        String course = intent.getStringExtra(Session.COURSE_ID);
+        if (tab == R.id.tab_discuss && course != null) {
+            DiscussFragment discuss = (DiscussFragment) getSupportFragmentManager().findFragmentByTag(tag(tab));
+            if (discuss != null) {
+                discuss.filterCourse(course);
+            } else {
+                pendingCourse = course;
+            }
+        }
+        if (tabs.getSelectedItemId() != tab) {
+            tabs.setSelectedItemId(tab);
+        } else {
+            show(tab);
         }
     }
 
@@ -51,25 +78,19 @@ public class MainActivity extends BaseActivity {
         transaction.commit();
     }
 
-    private static Fragment create(int tab) {
-        return tab == R.id.tab_discuss ? new DiscussFragment()
-                : tab == R.id.tab_you ? new YouFragment() : new LearnFragment();
+    private Fragment create(int tab) {
+        if (tab == R.id.tab_discuss) {
+            DiscussFragment discuss = new DiscussFragment();
+            if (pendingCourse != null) {
+                discuss.setArguments(DiscussFragment.forCourse(pendingCourse));
+                pendingCourse = null;
+            }
+            return discuss;
+        }
+        return tab == R.id.tab_you ? new YouFragment() : new LearnFragment();
     }
 
     private static String tag(int tab) {
         return "tab-" + tab;
-    }
-
-    /** Shared by the tab fragments; closed with the activity. */
-    public CompanionDb database() {
-        return database;
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (database != null) {
-            database.close();
-        }
-        super.onDestroy();
     }
 }
