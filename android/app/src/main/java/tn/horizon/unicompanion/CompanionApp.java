@@ -89,6 +89,12 @@ public final class CompanionApp extends Application {
         return account;
     }
 
+    /** Screenshot tests sign in with a fixture backend instead of a server. */
+    @androidx.annotation.VisibleForTesting
+    public void useAccount(Account testAccount) {
+        account = testAccount;
+    }
+
     public Account signedInToDemo(Models.User user) {
         DemoBackend demo = new DemoBackend(this, database, user);
         account = new Account(Account.Mode.DEMO, demo.profile(), new Repository(demo, null, "demo-" + user.id));
