@@ -8,6 +8,17 @@ The Java version of Uni Companion, with the same screens and design as the React
 
 It is also the mini-project's Android Studio project. It uses Java, XML views, click listeners, explicit and implicit intents, `values-fr/`, density-qualified images, audio, video, a PDF, SQLite and two roles.
 
+## Open it in Android Studio (another laptop)
+
+1. Install Android Studio and let its first launch download the Android SDK.
+2. Get the code: `git clone https://github.com/AdamNgazzou/uni-companion.git`, or Code → Download ZIP on GitHub.
+3. File → Open → choose the **`android`** folder (not the repository root). Trust the project.
+4. Wait for the first Gradle sync. It downloads Gradle 8.7 through the wrapper (`gradlew`) and the libraries, so it needs internet once (about 5–10 minutes).
+5. Phone: Settings → About → tap Build number 7 times, then Developer options → USB debugging. Plug it in, accept the prompt, pick it in the device list, press **Run ▶**.
+6. Sign in with a demo account below. No server or network is needed after the sync.
+
+If Android Studio asks for a JDK, choose its bundled JDK (jbr-17 or newer).
+
 ## Two ways to sign in
 
 - **The .NET server.** The app talks to the same API as the React Native app (`backend/`). Data you have read is kept per account, so it can be read again offline; nothing is written while offline. Set the server address on the sign-in screen or in You → Server.
