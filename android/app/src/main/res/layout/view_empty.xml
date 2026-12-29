@@ -31,7 +31,7 @@
         android:gravity="center"
         android:textColor="@color/muted" />
 
-    <Button
+    <tn.horizon.unicompanion.ui.CompanionButton
         android:id="@+id/empty_action"
         style="@style/Button.Secondary"
         android:layout_width="wrap_content"

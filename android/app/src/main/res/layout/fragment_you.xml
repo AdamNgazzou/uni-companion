@@ -33,7 +33,7 @@
             android:id="@+id/notice"
             layout="@layout/view_notice" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/sign_out"
             style="@style/Button.Quiet"
             android:layout_marginTop="@dimen/gap"

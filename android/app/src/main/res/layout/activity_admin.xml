@@ -37,7 +37,7 @@
             layout="@layout/view_notice"
             android:visibility="gone" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/add_course"
             style="@style/Button.Primary"
             android:layout_marginTop="@dimen/gap"

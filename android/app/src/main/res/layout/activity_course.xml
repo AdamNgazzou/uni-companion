@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/gap" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/enroll"
             style="@style/Button.Primary"
             android:layout_marginTop="@dimen/gap"
@@ -68,7 +68,7 @@
             app:label="@string/post_label"
             xmlns:app="http://schemas.android.com/apk/res-auto" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/send"
             style="@style/Button.Primary"
             android:layout_marginTop="@dimen/gap_small"

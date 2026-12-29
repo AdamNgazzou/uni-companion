@@ -143,25 +143,25 @@
         android:paddingEnd="20dp"
         android:paddingBottom="20dp">
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/start"
             style="@style/Button.Primary"
             android:drawableEnd="@drawable/ic_arrow_right"
             android:text="@string/get_started" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/have_account"
             style="@style/Button.Quiet"
             android:layout_marginTop="10dp"
             android:text="@string/have_account" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/login"
             style="@style/Button.Primary"
             android:text="@string/login"
             android:visibility="gone" />
 
-        <Button
+        <tn.horizon.unicompanion.ui.CompanionButton
             android:id="@+id/back"
             style="@style/Button.Quiet"
             android:layout_marginTop="10dp"

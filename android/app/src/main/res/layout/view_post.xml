@@ -48,7 +48,7 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <Button
+    <tn.horizon.unicompanion.ui.CompanionButton
         android:id="@+id/post_delete"
         style="@style/Button.Danger"
         android:layout_width="wrap_content"

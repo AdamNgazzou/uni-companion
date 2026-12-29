@@ -15,19 +15,19 @@ Demo accounts, also printed on the sign-in screen:
 
 What the oral can show, in order:
 
-1. Sign in as Amina. The Administrator button is absent.
-2. Open Mobile Development, join the course, then play the audio, play the video, and open the PDF manual.
+1. "I already have an account", then sign in as Amina. In the You tab there is no "Add a course" row.
+2. Learn → Discover → Mobile Development. Join the course, then play the audio, play the video, and open the PDF manual.
 3. Send a discussion message. There is no Delete button.
-4. Menu → Français. The labels change. Menu → English puts them back.
-5. Log out. Sign in as Sami. The Administrator button is visible.
-6. Add a course. Go back: it is in the list, because it was inserted into SQLite.
+4. You → Language → Français (a menu from `res/menu/language.xml`). The labels change. Language → English puts them back.
+5. Sign out. Sign in as Sami. You → "Add a course" is visible.
+6. Add a course. Go back to Learn → Discover: it is in the list, because it was inserted into SQLite.
 7. Open Machine Learning and delete a message. Only an administrator gets that button.
 
 The React Native app stays in `mobile/`. This Android app uses its own SQLite database so the demo does not need the .NET server.
 
 The introduction video is a short free sample clip (`res/raw/intro.mp4`, from samplelib.com) used only to show a video resource. The logo, the welcome tone, and the manual PDF were generated for this project.
 
-Every push that touches `android/` is built on GitHub (`.github/workflows/android.yml`): `assembleDebug` and the unit tests. The debug APK is attached to the run as `uni-companion-debug-apk`. `C:` is nearly full, so CI is the default build.
+Every push that touches `android/` is built on GitHub (`.github/workflows/android.yml`): `assembleDebug` and the unit tests. The debug APK is attached to the run as `uni-companion-debug-apk`. On pull requests a second job opens each screen on an emulator (`app/src/androidTest/.../ScreensTest.java`) and attaches the screenshots as `screens`. `C:` is nearly full, so CI is the default build.
 
 To build locally, copy the sources to the Windows folder first (never edit that copy):
 
