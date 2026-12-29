@@ -1,6 +1,6 @@
 # Native Java Android app that matches the React Native app
 
-Status (2026-12-29): Units 0–6 merged. Next: Unit 7 (hand-in, README, final check).
+Status (2026-12-29): complete. Units 0–7 merged; a phone walk against the running API is left to the person.
 
 ## Purpose / Big Picture
 
@@ -131,9 +131,9 @@ All three were answered on 2026-12-29: the person accepted recommendations 1 and
 - [x] Unit 1 — PR #3 (2026-12-29): design system, Learn / Discuss / You shell on SQLite, restyled sign-in, course and admin screens. CI green. Emulator screenshots (`screens` artifact) checked against `design/visuals-v3` and the RN components.
 - [x] Batch A (Units 2, 3, 4) — PR #4 (2026-12-29): server sign-in, register, confirm, reset, server address; ApiClient with refresh, session epochs and Idempotency-Key; per-account response cache; DemoBackend over SQLite (v3: threads, replies, redaction); Learn, course preview/join, resources by chapter, material, PDF reader; Discuss feed, thread, votes, follow, bookmarks, post options, composer with drafts. CI: build, 26 unit tests, 17 emulator screenshots.
 - [x] Batch C (Units 5, 6) — PR #5 (2026-12-29): study setup, job progress and results (summary, answer, quiz with drafts and retry of missed questions, practice with hints, solutions, attempts and AI feedback), attempt results, history, practice setup, tutor home and conversation, progress, revision queue, reminders, activity inbox and preferences, my discussions, saved items, hidden participants, admin reports, phone notifications, account settings; Learn bell and resume card; course and material study rows. CI: build, unit tests, 27 emulator screenshots (server screens via a test fixture backend).
-- [ ] Unit 7
+- [x] Unit 7 — PR #6 (2026-12-29): README (server address, emulator and phone port proxy, oral script, build), hand-in PDF updated (topic, actors, eight use cases, class diagram, entity model with replies and response cache), rebuilt and read.
 
-Resume here: Unit 7 on `feat/android-native-parity-4`: README and oral script, hand-in PDF update (class and entity diagrams), retire unused course-app code, final walk notes.
+Resume here: nothing in progress. Follow-ups are in Outcomes.
 
 ## Surprises & Discoveries
 
@@ -163,4 +163,25 @@ Resume here: Unit 7 on `feat/android-native-parity-4`: README and oral script, h
 
 ## Outcomes and retrospective
 
-Not started.
+Shipped (PRs #2–#6, merged on green): the Java app in `android/` now has the React Native app's design system and its screens:
+
+- Learn, course, material, reader.
+- Discuss, thread, composer.
+- Study setup, jobs, quiz, results, history, practice, tutor.
+- Progress, revision, reminders, activity, my discussions, saved items, hidden people, reports, settings.
+
+It talks to the .NET API with token refresh, session epochs and idempotent writes, and keeps per-account offline copies. A SQLite demo backend runs the oral with no server. The course requirements still hold. The hand-in PDF describes the new structure.
+
+Proof: every PR's Android CI passed (`assembleDebug`, 26 JVM tests), plus the emulator screenshots (27 screens, read against the RN screens and `design/visuals-v3`). Each batch had one Codex review round; its findings were fixed or rejected with a reason in the PR.
+
+Not done, and why:
+
+- No remote push: Expo credentials were never set up, and the in-app inbox covers it.
+- No pixel-level comparison: the screenshots were read by eye.
+- No live end-to-end run against the API and AI worker: CI has no server.
+
+Follow-ups for the person:
+
+1. Walk the app on the phone against the running API (README, "Reaching the server").
+2. Install the new APK over the old course APK once, to check the SQLite v1→v3 upgrade.
+3. Compact the WSL disk file to give space back to `C:`.
