@@ -21,7 +21,7 @@
         <item name="alertDialogTheme">@style/Theme.UniCompanion.Dialog</item>
     </style>
 
-    <style name="Theme.UniCompanion.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert.Bridge">
+    <style name="Theme.UniCompanion.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="colorPrimary">@color/blue</item>
         <item name="colorAccent">@color/blue</item>
         <item name="android:fontFamily">@font/nunito_regular</item>
