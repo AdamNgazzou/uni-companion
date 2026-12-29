@@ -44,20 +44,43 @@ public final class Models {
         }
     }
 
+    /** A demo discussion message: a thread (no parent) or a reply. */
     public static final class Post {
         public final long id;
-        public final String author;
-        public final String body;
+        public final Long parentId;
         public final long courseId;
-        /** Set when the post is shown outside its course (the Discuss tab). */
         public final String courseTitle;
+        public final long authorId;
+        public final String author;
+        public final String title;
+        public final String body;
+        public final String kind;
+        public final boolean anonymous;
+        public final long createdAt;
+        public final int replyCount;
+        /** Author of the thread this post belongs to (itself for a thread). */
+        public final long threadAuthorId;
+        public final boolean threadAnonymous;
+        public final boolean deleted;
 
-        public Post(long id, String author, String body, long courseId, String courseTitle) {
+        public Post(long id, Long parentId, long courseId, String courseTitle, long authorId, String author,
+                    String title, String body, String kind, boolean anonymous, long createdAt, int replyCount,
+                    long threadAuthorId, boolean threadAnonymous, boolean deleted) {
             this.id = id;
-            this.author = author;
-            this.body = body;
+            this.parentId = parentId;
             this.courseId = courseId;
             this.courseTitle = courseTitle;
+            this.authorId = authorId;
+            this.author = author;
+            this.title = title;
+            this.body = body;
+            this.kind = kind;
+            this.anonymous = anonymous;
+            this.createdAt = createdAt;
+            this.replyCount = replyCount;
+            this.threadAuthorId = threadAuthorId;
+            this.threadAnonymous = threadAnonymous;
+            this.deleted = deleted;
         }
     }
 

@@ -1,6 +1,6 @@
 # Native Java Android app that matches the React Native app
 
-Status (2026-12-29): Units 0 and 1 merged. The rest runs in three batches (2+3, 4, 5+6), then Unit 7.
+Status (2026-12-29): Units 0–4 merged (batch A covered Units 2, 3 and 4). Next: batch C (Units 5 and 6), then Unit 7.
 
 ## Purpose / Big Picture
 
@@ -129,9 +129,10 @@ All three were answered on 2026-12-29: the person accepted recommendations 1 and
 
 - [x] Unit 0 — merged in PR #2 (2026-12-29). CI green: `assembleDebug`, 6 unit tests, APK artifact.
 - [x] Unit 1 — PR #3 (2026-12-29): design system, Learn / Discuss / You shell on SQLite, restyled sign-in, course and admin screens. CI green. Emulator screenshots (`screens` artifact) checked against `design/visuals-v3` and the RN components.
-- [ ] Batch A: Unit 2 + Unit 3 — [ ] Batch B: Unit 4 — [ ] Batch C: Unit 5 + Unit 6 — [ ] Unit 7
+- [x] Batch A (Units 2, 3, 4) — PR #4 (2026-12-29): server sign-in, register, confirm, reset, server address; ApiClient with refresh, session epochs and Idempotency-Key; per-account response cache; DemoBackend over SQLite (v3: threads, replies, redaction); Learn, course preview/join, resources by chapter, material, PDF reader; Discuss feed, thread, votes, follow, bookmarks, post options, composer with drafts. CI: build, 26 unit tests, 17 emulator screenshots.
+- [ ] Batch C: Unit 5 + Unit 6 — [ ] Unit 7
 
-Resume here: Batch A (Units 2 and 3) on `feat/android-native-parity-2`. Write the whole batch, then push once and read CI and the `screens` artifact.
+Resume here: batch C (Units 5 and 6) on `feat/android-native-parity-3`: study jobs, quizzes, practice, tutor, revision, progress, history; You rows, settings, activity inbox, reminders, my discussions, saved items, reports, blocked.
 
 ## Surprises & Discoveries
 
@@ -142,6 +143,9 @@ Resume here: Batch A (Units 2 and 3) on `feat/android-native-parity-2`. Write th
 - 2026-12-29: `mobile/src/api/runtime.ts` derives the API origin from `Constants.expoConfig.hostUri`. A native app needs an explicit origin (open decision 1).
 
 ## Decision log
+
+- 2026-12-29: Discuss (Unit 4) moved into batch A, so no intermediate build has a half-working tab.
+- 2026-12-29: One `Backend` interface for both the server (`ApiClient`) and the oral demo (`DemoBackend`), so each screen has one code path; the demo answers 501 `demo_unavailable` for AI features.
 
 - 2026-12-29: The person asked for bigger steps with checks only at the end. Units 2–6 are delivered as three PRs (2+3, 4, 5+6), each validated once by CI and the emulator screenshots.
 - 2026-12-29: The CI `screens` job (emulator, API 30) captures every screen on pull requests. It replaces the manual side-by-side walk for design checks; a phone walk stays in Unit 7.

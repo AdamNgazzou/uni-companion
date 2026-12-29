@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CourseScreen in features/courses.tsx, with the course app's audio, video and PDF. -->
+<!-- CourseScreen in features/courses.tsx: preview, join, then resources by chapter. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -9,70 +9,91 @@
         <include layout="@layout/view_header" />
 
         <include
-            android:id="@+id/hero"
-            layout="@layout/view_hero" />
-
-        <TextView
-            android:id="@+id/description"
-            style="@style/Text.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap" />
-
-        <tn.horizon.unicompanion.ui.CompanionButton
-            android:id="@+id/enroll"
-            style="@style/Button.Primary"
-            android:layout_marginTop="@dimen/gap"
-            android:text="@string/enroll" />
-
-        <include
-            android:id="@+id/joined"
-            layout="@layout/view_notice"
-            android:visibility="gone" />
-
-        <include
-            android:id="@+id/section_resources"
-            layout="@layout/view_section" />
+            android:id="@+id/state"
+            layout="@layout/view_state" />
 
         <LinearLayout
-            android:id="@+id/materials"
+            android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:visibility="gone">
 
-        <VideoView
-            android:id="@+id/video"
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginTop="@dimen/gap"
-            android:contentDescription="@string/material_video"
-            android:visibility="gone" />
+            <include
+                android:id="@+id/hero"
+                layout="@layout/view_hero" />
 
-        <include
-            android:id="@+id/section_discussion"
-            layout="@layout/view_section" />
+            <TextView
+                android:id="@+id/description"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap" />
 
-        <LinearLayout
-            android:id="@+id/posts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            <LinearLayout
+                android:id="@+id/join_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <tn.horizon.unicompanion.ui.FieldView
-            android:id="@+id/body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap"
-            android:inputType="textMultiLine|textCapSentences"
-            android:maxLength="2000"
-            app:label="@string/post_label"
-            xmlns:app="http://schemas.android.com/apk/res-auto" />
+                <TextView
+                    android:id="@+id/join_hint"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap" />
 
-        <tn.horizon.unicompanion.ui.CompanionButton
-            android:id="@+id/send"
-            style="@style/Button.Primary"
-            android:layout_marginTop="@dimen/gap_small"
-            android:drawableEnd="@drawable/ic_send"
-            android:text="@string/send" />
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/enroll"
+                    style="@style/Button.Primary"
+                    android:layout_marginTop="@dimen/gap"
+                    android:text="@string/enroll" />
+
+                <include
+                    android:id="@+id/join_error"
+                    layout="@layout/view_notice"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <include
+                android:id="@+id/joined"
+                layout="@layout/view_notice"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap_small"
+                android:orientation="vertical" />
+
+            <include
+                android:id="@+id/detail_state"
+                layout="@layout/view_state"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/materials"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <VideoView
+                android:id="@+id/video"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginTop="@dimen/gap"
+                android:contentDescription="@string/material_video"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/footnote"
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/uploads_note"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

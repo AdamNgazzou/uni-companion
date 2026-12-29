@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MaterialScreen in features/courses.tsx. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Page">
+
+        <include layout="@layout/view_header" />
+
+        <include
+            android:id="@+id/hero"
+            layout="@layout/view_hero" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap_small"
+            android:orientation="vertical" />
+
+        <tn.horizon.unicompanion.ui.CompanionButton
+            android:id="@+id/bookmark"
+            style="@style/Button.Quiet"
+            android:layout_marginTop="@dimen/gap_small"
+            android:drawableEnd="@drawable/ic_bookmark"
+            android:text="@string/save_for_later" />
+
+        <include
+            android:id="@+id/bookmark_error"
+            layout="@layout/view_notice"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/notice"
+            layout="@layout/view_notice" />
+    </LinearLayout>
+</ScrollView>

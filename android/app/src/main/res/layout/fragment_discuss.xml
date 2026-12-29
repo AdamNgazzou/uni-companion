@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Discuss tab: the latest course messages until the community feed arrives (Unit 4). -->
+<!-- DiscussionFeed in features/community.tsx. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -8,15 +9,170 @@
 
         <include layout="@layout/view_header" />
 
+        <TextView
+            style="@style/Text.Heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/discuss_heading" />
+
+        <TextView
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/discuss_subtitle"
+            android:textColor="@color/muted" />
+
+        <tn.horizon.unicompanion.ui.CompanionButton
+            android:id="@+id/start"
+            style="@style/Button.Primary"
+            android:layout_marginTop="@dimen/gap"
+            android:drawableEnd="@drawable/ic_plus"
+            android:text="@string/start_conversation" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/courses"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RadioGroup
+                android:id="@+id/sort"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checkedButton="@+id/sort_recent"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/sort_recent"
+                    style="@style/Chip"
+                    android:text="@string/recent" />
+
+                <RadioButton
+                    android:id="@+id/sort_top"
+                    style="@style/Chip"
+                    android:text="@string/top" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/total"
+                style="@style/Text.Small"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/kinds"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkedButton="@+id/kind_all"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/kind_all"
+                    style="@style/Chip"
+                    android:text="@string/all_posts" />
+
+                <RadioButton
+                    android:id="@+id/kind_question"
+                    style="@style/Chip"
+                    android:text="@string/kind_question" />
+
+                <RadioButton
+                    android:id="@+id/kind_tip"
+                    style="@style/Chip"
+                    android:text="@string/kind_tip" />
+
+                <RadioButton
+                    android:id="@+id/kind_discussion"
+                    style="@style/Chip"
+                    android:text="@string/kind_discussion" />
+            </RadioGroup>
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:id="@+id/sample_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_users"
+                app:tint="@color/muted" />
+
+            <TextView
+                style="@style/Text.Small"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:layout_weight="1"
+                android:text="@string/sample_community" />
+        </LinearLayout>
+
         <include
-            android:id="@+id/hero"
-            layout="@layout/view_hero" />
+            android:id="@+id/state"
+            layout="@layout/view_state" />
 
         <LinearLayout
             android:id="@+id/posts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap"
             android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/paging"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <tn.horizon.unicompanion.ui.CompanionButton
+                android:id="@+id/previous_page"
+                style="@style/Button.Secondary"
+                android:text="@string/previous_page" />
+
+            <TextView
+                android:id="@+id/page_number"
+                style="@style/Text.Small"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center" />
+
+            <tn.horizon.unicompanion.ui.CompanionButton
+                android:id="@+id/next_page"
+                style="@style/Button.Secondary"
+                android:layout_marginTop="10dp"
+                android:text="@string/next_page" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

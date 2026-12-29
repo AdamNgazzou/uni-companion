@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- features/auth-screen.tsx: the welcome page, then sign-in. Both share the footer. -->
+<!-- features/auth-screen.tsx: welcome, sign in, register, confirm email, forgot and reset. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -14,13 +14,28 @@
 
         <LinearLayout style="@style/Page">
 
-            <TextView
-                android:id="@+id/logo"
-                style="@style/Text.Heading"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:contentDescription="@string/logo_description" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/logo"
+                    style="@style/Text.Heading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/logo_description" />
+
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/back"
+                    style="@style/Button.Quiet"
+                    android:layout_width="wrap_content"
+                    android:text="@string/back"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <!-- Welcome -->
             <LinearLayout
@@ -56,50 +71,17 @@
                     android:textColor="@color/muted" />
             </LinearLayout>
 
-            <!-- Sign in -->
+            <!-- Every other mode -->
             <LinearLayout
-                android:id="@+id/sign_in"
+                android:id="@+id/form"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:visibility="gone">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingTop="10dp"
-                    android:paddingBottom="10dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Text.Hero"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:accessibilityHeading="true"
-                            android:text="@string/login_hero" />
-
-                        <TextView
-                            style="@style/Text.Body"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="@string/login_subtitle"
-                            android:textColor="@color/muted" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="112dp"
-                        android:layout_height="112dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/mascot" />
-                </LinearLayout>
+                <include
+                    android:id="@+id/hero"
+                    layout="@layout/view_hero" />
 
                 <tn.horizon.unicompanion.ui.FieldView
                     android:id="@+id/email"
@@ -112,6 +94,16 @@
                     app:label="@string/email" />
 
                 <tn.horizon.unicompanion.ui.FieldView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="80"
+                    app:label="@string/your_name" />
+
+                <tn.horizon.unicompanion.ui.FieldView
                     android:id="@+id/password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -121,15 +113,71 @@
                     app:label="@string/password"
                     app:password="true" />
 
+                <TextView
+                    android:id="@+id/password_rule"
+                    style="@style/Text.Small"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap"
+                    android:text="@string/password_rule" />
+
+                <tn.horizon.unicompanion.ui.FieldView
+                    android:id="@+id/code"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/gap"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:maxLength="4096"
+                    app:label="@string/reset_code" />
+
                 <include
                     android:id="@+id/error"
                     layout="@layout/view_notice"
                     android:visibility="gone" />
 
                 <include
+                    android:id="@+id/notice"
+                    layout="@layout/view_notice"
+                    android:visibility="gone" />
+
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/forgot"
+                    style="@style/Button.Quiet"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:text="@string/forgot_password" />
+
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/resend"
+                    style="@style/Button.Quiet"
+                    android:text="@string/resend_confirmation" />
+
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/have_code"
+                    style="@style/Button.Secondary"
+                    android:layout_marginTop="@dimen/gap_small"
+                    android:text="@string/have_code" />
+
+                <tn.horizon.unicompanion.ui.CompanionButton
+                    android:id="@+id/to_login"
+                    style="@style/Button.Quiet"
+                    android:text="@string/back_to_sign_in" />
+
+                <include
                     android:id="@+id/demo"
                     layout="@layout/view_notice" />
             </LinearLayout>
+
+            <include
+                android:id="@+id/session_error"
+                layout="@layout/view_notice"
+                android:visibility="gone" />
+
+            <tn.horizon.unicompanion.ui.CompanionButton
+                android:id="@+id/server"
+                style="@style/Button.Quiet"
+                android:layout_marginTop="@dimen/gap_small"
+                android:drawableEnd="@drawable/ic_settings"
+                android:textSize="13sp" />
         </LinearLayout>
     </ScrollView>
 
@@ -156,16 +204,8 @@
             android:text="@string/have_account" />
 
         <tn.horizon.unicompanion.ui.CompanionButton
-            android:id="@+id/login"
+            android:id="@+id/submit"
             style="@style/Button.Primary"
-            android:text="@string/login"
-            android:visibility="gone" />
-
-        <tn.horizon.unicompanion.ui.CompanionButton
-            android:id="@+id/back"
-            style="@style/Button.Quiet"
-            android:layout_marginTop="10dp"
-            android:text="@string/back"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

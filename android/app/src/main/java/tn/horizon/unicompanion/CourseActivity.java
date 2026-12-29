@@ -1,6 +1,5 @@
 package tn.horizon.unicompanion;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -9,25 +8,21 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 import android.widget.VideoView;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.FileProvider;
+import org.json.JSONObject;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-
-import tn.horizon.unicompanion.ui.FieldView;
+import tn.horizon.unicompanion.model.Course;
+import tn.horizon.unicompanion.model.Material;
 import tn.horizon.unicompanion.ui.Ui;
 
-/** CourseScreen in features/courses.tsx, with the course app's audio, video and PDF manual. */
+/**
+ * CourseScreen in features/courses.tsx. The preview says what the course holds; joining (or
+ * being an administrator) opens its resources, grouped by chapter. The demo courses also carry
+ * the course app's audio and video.
+ */
 public class CourseActivity extends BaseActivity {
-    private CompanionDb database;
-    private long courseId = -1;
+    private String courseId;
     private MediaPlayer player;
 
     @Override
@@ -37,104 +32,147 @@ public class CourseActivity extends BaseActivity {
         if (!readSession()) {
             return;
         }
-        courseId = getIntent().getLongExtra(Session.COURSE_ID, -1);
-        database = new CompanionDb(this);
-        Models.Course course = database.course(courseId, userId);
-        if (course == null) {
-            finish();
-            return;
-        }
-        Ui.hero(findViewById(R.id.hero), course.title, getString(R.string.course_curated_subtitle), false);
-        ((TextView) findViewById(R.id.description)).setText(course.description);
-        ((TextView) findViewById(R.id.section_resources)).setText(R.string.resources);
-        ((TextView) findViewById(R.id.section_discussion)).setText(R.string.discussion);
-        setTitle(course.title);
-        bindEnroll();
-        bindMaterials();
-        findViewById(R.id.send).setOnClickListener(view -> sendPost());
-        reloadPosts();
+        courseId = getIntent().getStringExtra(Session.COURSE_ID);
+        Ui.header(this, getString(R.string.explore_course));
+        findViewById(R.id.enroll).setOnClickListener(v -> join());
+        loadPreview();
     }
 
-    private void bindEnroll() {
-        Button enroll = findViewById(R.id.enroll);
-        refreshEnrollment(enroll);
-        enroll.setOnClickListener(view -> {
-            if (!AccessPolicy.canEnroll(role)) {
-                return;
+    private void loadPreview() {
+        View state = findViewById(R.id.state);
+        Ui.loading(state);
+        load(() -> repository().get("/courses/" + courseId + "/preview"), result -> {
+            Ui.loaded(state, result.offline);
+            showPreview(new Course(result.object()));
+        }, error -> Ui.failed(state, Errors.text(this, error), v -> loadPreview()));
+    }
+
+    private void showPreview(Course course) {
+        findViewById(R.id.content).setVisibility(View.VISIBLE);
+        Ui.header(this, getString(course.canRead ? R.string.course_space : R.string.explore_course));
+        Ui.hero(findViewById(R.id.hero), course.title, getString(course.curated
+                ? R.string.course_curated_subtitle : course.recognized
+                ? R.string.recognised_student : R.string.student_course), false);
+        TextView description = findViewById(R.id.description);
+        description.setText(course.description);
+        description.setVisibility(course.description.isEmpty() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.join_block).setVisibility(course.canRead ? View.GONE : View.VISIBLE);
+        ((TextView) findViewById(R.id.join_hint)).setText(getResources().getQuantityString(
+                R.plurals.join_hint, course.materialCount, course.materialCount));
+
+        LinearLayout rows = findViewById(R.id.rows);
+        rows.removeAllViews();
+        Ui.row(rows, R.drawable.ic_message_circle, getString(R.string.course_discussions),
+                getString(R.string.course_discussions_detail), v -> openDiscussion());
+        if (AccessPolicy.isAdmin(role) && !course.curated) {
+            Ui.row(rows, R.drawable.ic_shield_check, getString(course.recognized
+                            ? R.string.remove_recognition : R.string.recognise_course),
+                    getString(R.string.recognise_detail), v -> setRecognised(!course.recognized));
+        }
+        if (course.canRead) {
+            loadDetail();
+        }
+    }
+
+    private void loadDetail() {
+        View state = findViewById(R.id.detail_state);
+        Ui.loading(state);
+        load(() -> repository().get("/courses/" + courseId), result -> {
+            Ui.loaded(state, result.offline);
+            showMaterials(new Course(result.object()));
+        }, error -> Ui.failed(state, Errors.text(this, error), v -> loadDetail()));
+    }
+
+    private void showMaterials(Course course) {
+        LinearLayout container = findViewById(R.id.materials);
+        container.removeAllViews();
+        if (course.materials.isEmpty()) {
+            Ui.empty(container, getString(R.string.no_materials), getString(R.string.no_materials_body), null, null);
+        }
+        for (Course.Group group : course.groups(getString(R.string.other_resources))) {
+            Ui.section(container, group.title);
+            for (Material material : group.materials) {
+                Ui.row(container, iconFor(material), material.title, format(material), action(material));
             }
-            database.enroll(userId, courseId);
-            refreshEnrollment(enroll);
+        }
+        findViewById(R.id.footnote).setVisibility(View.VISIBLE);
+    }
+
+    /** resourceFormat() in course-resources.ts, plus the demo's audio and video. */
+    private String format(Material material) {
+        if (material.audio()) {
+            return getString(R.string.material_audio_detail);
+        }
+        if (material.video()) {
+            return getString(R.string.material_video_detail);
+        }
+        if (!material.pdf()) {
+            return getString("text/csv".equals(material.contentType) ? R.string.format_csv : R.string.format_attachment);
+        }
+        String pages = material.pageCount > 0
+                ? getResources().getQuantityString(R.plurals.pages, material.pageCount, material.pageCount) : "";
+        return getString(R.string.format_pdf, pages,
+                getString(material.indexed ? R.string.ready_for_ai : R.string.indexing_pending));
+    }
+
+    private static int iconFor(Material material) {
+        if (material.audio()) {
+            return R.drawable.ic_headphones;
+        }
+        if (material.video()) {
+            return R.drawable.ic_video;
+        }
+        return material.pdf() ? R.drawable.ic_file_text : R.drawable.ic_database;
+    }
+
+    private View.OnClickListener action(Material material) {
+        if (material.audio() && account.demo()) {
+            return v -> playAudio();
+        }
+        if (material.video() && account.demo()) {
+            return v -> playVideo();
+        }
+        if (material.pdf() && material.currentVersionId != null) {
+            return v -> startActivity(new Intent(this, MaterialActivity.class)
+                    .putExtra(Session.COURSE_ID, courseId)
+                    .putExtra(Session.MATERIAL_ID, material.id)
+                    .putExtra(Session.VERSION_ID, material.currentVersionId)
+                    .putExtra(Session.TITLE, material.title)
+                    .putExtra(Session.CHAPTER_ID, material.lessonId == null ? "" : material.lessonId));
+        }
+        return null;
+    }
+
+    private void join() {
+        if (!AccessPolicy.canEnroll(role)) {
+            return;
+        }
+        Button enroll = findViewById(R.id.enroll);
+        enroll.setEnabled(false);
+        load(() -> repository().send("POST", "/courses/" + courseId + "/join", null), result -> {
+            enroll.setEnabled(true);
+            Ui.bindNotice(findViewById(R.id.joined), getString(R.string.joined_notice), Ui.Tone.SUCCESS);
+            loadPreview();
+        }, error -> {
+            enroll.setEnabled(true);
+            Ui.bindNotice(findViewById(R.id.join_error), Errors.text(this, error), Ui.Tone.ERROR);
         });
     }
 
-    /**
-     * Joining opens the resources and discussion, as canRead does in the RN course preview.
-     * Administrators read every course without joining.
-     */
-    private void refreshEnrollment(Button enroll) {
-        boolean joined = database.isEnrolled(userId, courseId);
-        boolean canRead = joined || AccessPolicy.isAdmin(role);
-        enroll.setVisibility(joined ? View.GONE : View.VISIBLE);
-        Ui.bindNotice(findViewById(R.id.joined), joined ? getString(R.string.joined_notice) : null,
-                Ui.Tone.SUCCESS);
-        Ui.header(this, getString(canRead ? R.string.course_space : R.string.explore_course));
-        int visibility = canRead ? View.VISIBLE : View.GONE;
-        for (int id : new int[] {R.id.section_resources, R.id.materials, R.id.section_discussion,
-                R.id.posts, R.id.body, R.id.send}) {
-            findViewById(id).setVisibility(visibility);
+    private void setRecognised(boolean recognised) {
+        if (!AccessPolicy.isAdmin(role)) {
+            return;
         }
-        if (!canRead) {
-            findViewById(R.id.video).setVisibility(View.GONE);
-        }
+        load(() -> repository().send("PUT", "/courses/" + courseId + "/recognition",
+                new JSONObject().put("recognized", recognised)), result -> loadPreview(),
+                error -> Ui.bindNotice(findViewById(R.id.join_error), Errors.text(this, error), Ui.Tone.ERROR));
     }
 
-    private void bindMaterials() {
-        LinearLayout container = findViewById(R.id.materials);
-        container.removeAllViews();
-        for (Models.Material material : database.materials(courseId)) {
-            Ui.row(container, iconFor(material.kind), getString(labelFor(material.kind)),
-                    getString(detailFor(material.kind)), view -> openMaterial(material));
-        }
-    }
-
-    private static int labelFor(String kind) {
-        if ("audio".equals(kind)) {
-            return R.string.material_audio;
-        }
-        if ("video".equals(kind)) {
-            return R.string.material_video;
-        }
-        return R.string.material_pdf;
-    }
-
-    private static int detailFor(String kind) {
-        if ("audio".equals(kind)) {
-            return R.string.material_audio_detail;
-        }
-        if ("video".equals(kind)) {
-            return R.string.material_video_detail;
-        }
-        return R.string.material_pdf_detail;
-    }
-
-    private static int iconFor(String kind) {
-        if ("audio".equals(kind)) {
-            return R.drawable.ic_headphones;
-        }
-        if ("video".equals(kind)) {
-            return R.drawable.ic_video;
-        }
-        return R.drawable.ic_file_text;
-    }
-
-    private void openMaterial(Models.Material material) {
-        if ("audio".equals(material.kind)) {
-            playAudio();
-        } else if ("video".equals(material.kind)) {
-            playVideo();
-        } else if ("pdf".equals(material.kind)) {
-            openManual();
-        }
+    private void openDiscussion() {
+        startActivity(new Intent(this, MainActivity.class)
+                .putExtra(Session.TAB, R.id.tab_discuss)
+                .putExtra(Session.COURSE_ID, courseId)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
     }
 
     private void playAudio() {
@@ -148,77 +186,8 @@ public class CourseActivity extends BaseActivity {
     private void playVideo() {
         VideoView video = findViewById(R.id.video);
         video.setVisibility(View.VISIBLE);
-        String uri = "android.resource://" + getPackageName() + "/" + R.raw.intro;
-        video.setVideoURI(Uri.parse(uri));
+        video.setVideoURI(Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.intro));
         video.start();
-    }
-
-    private void openManual() {
-        try {
-            File directory = new File(getCacheDir(), "manuals");
-            if (!directory.exists() && !directory.mkdirs()) {
-                throw new IOException("cache");
-            }
-            File file = new File(directory, "manual.pdf");
-            InputStream input = getAssets().open("manual.pdf");
-            FileOutputStream output = new FileOutputStream(file);
-            byte[] buffer = new byte[4096];
-            int read;
-            while ((read = input.read(buffer)) != -1) {
-                output.write(buffer, 0, read);
-            }
-            output.close();
-            input.close();
-            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", file);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/pdf");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(intent, getString(R.string.open_manual)));
-        } catch (ActivityNotFoundException exception) {
-            Toast.makeText(this, R.string.manual_missing, Toast.LENGTH_LONG).show();
-        } catch (IOException exception) {
-            Toast.makeText(this, R.string.manual_missing, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void sendPost() {
-        FieldView body = findViewById(R.id.body);
-        String text = body.text();
-        if (text.isEmpty()) {
-            return;
-        }
-        database.addPost(courseId, userId, text);
-        body.setText("");
-        reloadPosts();
-    }
-
-    private void reloadPosts() {
-        LinearLayout list = findViewById(R.id.posts);
-        list.removeAllViews();
-        List<Models.Post> posts = database.posts(courseId);
-        boolean canDelete = AccessPolicy.canModerate(role);
-        for (Models.Post post : posts) {
-            list.addView(PostViews.inflate(list, post, canDelete, view -> confirmDelete(post.id)));
-        }
-        if (posts.isEmpty()) {
-            Ui.empty(list, getString(R.string.no_posts), getString(R.string.no_posts_body), null, null);
-        }
-    }
-
-    private void confirmDelete(final long postId) {
-        if (!AccessPolicy.canModerate(role)) {
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setMessage(R.string.confirm_delete)
-                .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    if (AccessPolicy.canModerate(role)) {
-                        database.deletePost(postId);
-                        reloadPosts();
-                    }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
     }
 
     private void releasePlayer() {
@@ -236,14 +205,5 @@ public class CourseActivity extends BaseActivity {
             video.pause();
         }
         super.onPause();
-    }
-
-    @Override
-    protected void onDestroy() {
-        releasePlayer();
-        if (database != null) {
-            database.close();
-        }
-        super.onDestroy();
     }
 }

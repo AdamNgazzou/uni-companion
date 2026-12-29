@@ -15,25 +15,28 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
+import tn.horizon.unicompanion.model.Course;
 import tn.horizon.unicompanion.ui.Ui;
 
 /** CoursesScreen in features/courses.tsx: greeting, search, My courses / Discover. */
-public class LearnFragment extends Fragment {
+public class LearnFragment extends TabFragment {
     private View root;
     private boolean discover;
+    private List<Course> courses = new ArrayList<>();
+    private boolean loaded;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         root = inflater.inflate(R.layout.fragment_learn, container, false);
-        MainActivity activity = (MainActivity) requireActivity();
         Ui.logo(root.findViewById(R.id.logo));
-        String first = activity.userName().trim().split("\\s+")[0];
+        String first = base().account().profile.firstName();
         Ui.hero(root.findViewById(R.id.hero),
                 getString(R.string.learn_hero, first.isEmpty() ? getString(R.string.friend) : first),
                 getString(R.string.learn_subtitle), true);
@@ -66,28 +69,35 @@ public class LearnFragment extends Fragment {
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        // Joining a course or adding one happens in other activities; refresh on return.
-        render();
-    }
-
-    @Override
-    public void onHiddenChanged(boolean hidden) {
-        if (!hidden) {
-            render();
+    protected void refresh() {
+        View state = root.findViewById(R.id.state);
+        if (!loaded) {
+            Ui.loading(state);
         }
+        load(() -> base().repository().get("/courses?limit=100"), result -> {
+            loaded = true;
+            courses = Course.list(result.object());
+            Ui.loaded(state, result.offline);
+            render();
+        }, error -> {
+            Ui.failed(state, Errors.text(requireContext(), error), v -> refresh());
+            if (!loaded) {
+                ((LinearLayout) root.findViewById(R.id.courses)).removeAllViews();
+            }
+        });
     }
 
     private void render() {
-        MainActivity activity = (MainActivity) requireActivity();
+        if (!loaded) {
+            return;
+        }
         String query = ((EditText) root.findViewById(R.id.search)).getText().toString()
                 .trim().toLowerCase(Locale.ROOT);
         root.findViewById(R.id.discover_hint).setVisibility(discover ? View.VISIBLE : View.GONE);
         LinearLayout list = root.findViewById(R.id.courses);
         list.removeAllViews();
         int shown = 0;
-        for (Models.Course course : activity.database().courses(activity.userId())) {
+        for (Course course : courses) {
             if ((discover || course.joined) && course.title.toLowerCase(Locale.ROOT).contains(query)) {
                 list.addView(card(list, course));
                 shown++;
@@ -106,21 +116,24 @@ public class LearnFragment extends Fragment {
         }
     }
 
-    private View card(ViewGroup parent, Models.Course course) {
+    private View card(ViewGroup parent, Course course) {
         View card = getLayoutInflater().inflate(R.layout.view_course_card, parent, false);
         ((ImageView) card.findViewById(R.id.course_icon)).setImageResource(iconFor(course.title));
         ((TextView) card.findViewById(R.id.course_title)).setText(course.title);
         TextView detail = card.findViewById(R.id.course_detail);
         detail.setText(getResources().getQuantityString(R.plurals.resources_count, course.materialCount,
-                getString(R.string.admin_curated), course.materialCount));
-        detail.setTextColor(requireContext().getColor(R.color.blue));
+                getString(origin(course)), course.materialCount));
+        detail.setTextColor(requireContext().getColor(course.curated ? R.color.blue : R.color.muted));
         card.setContentDescription(course.title);
-        card.setOnClickListener(v -> {
-            Intent intent = ((MainActivity) requireActivity()).sessionIntent(CourseActivity.class);
-            intent.putExtra(Session.COURSE_ID, course.id);
-            startActivity(intent);
-        });
+        card.setOnClickListener(v -> startActivity(new Intent(requireContext(), CourseActivity.class)
+                .putExtra(Session.COURSE_ID, course.id)));
         return card;
+    }
+
+    /** Admin curated, recognised student course, or student-created (Badge in ui.tsx). */
+    static int origin(Course course) {
+        return course.curated ? R.string.admin_curated
+                : course.recognized ? R.string.recognised_student : R.string.student_created;
     }
 
     /** Same rule as CourseCard in features/courses.tsx. */

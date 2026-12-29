@@ -139,6 +139,31 @@ public final class Ui {
         return text;
     }
 
+    /** An included view_state: spinner while loading. */
+    public static void loading(View state) {
+        state.setVisibility(View.VISIBLE);
+        state.findViewById(R.id.state_progress).setVisibility(View.VISIBLE);
+        state.findViewById(R.id.state_notice).setVisibility(View.GONE);
+        state.findViewById(R.id.state_retry).setVisibility(View.GONE);
+    }
+
+    /** Loaded: nothing, or a note that this is the copy saved on the phone. */
+    public static void loaded(View state, boolean offline) {
+        state.findViewById(R.id.state_progress).setVisibility(View.GONE);
+        state.findViewById(R.id.state_retry).setVisibility(View.GONE);
+        bindNotice(state.findViewById(R.id.state_notice),
+                offline ? state.getContext().getString(R.string.offline_copy) : null, Tone.INFO);
+    }
+
+    public static void failed(View state, CharSequence message, View.OnClickListener retry) {
+        state.setVisibility(View.VISIBLE);
+        state.findViewById(R.id.state_progress).setVisibility(View.GONE);
+        bindNotice(state.findViewById(R.id.state_notice), message, Tone.ERROR);
+        View button = state.findViewById(R.id.state_retry);
+        button.setVisibility(retry == null ? View.GONE : View.VISIBLE);
+        button.setOnClickListener(retry);
+    }
+
     public static int dp(View view, int value) {
         return Math.round(value * view.getResources().getDisplayMetrics().density);
     }
