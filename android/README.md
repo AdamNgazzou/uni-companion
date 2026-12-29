@@ -10,6 +10,8 @@ It is also the mini-project's Android Studio project. It uses Java, XML views, c
 
 ## Open it in Android Studio (another laptop)
 
+The full step-by-step for the oral, with exact commands and fixes, is in [`docs/course/demo-on-another-laptop.md`](../docs/course/demo-on-another-laptop.md). In short:
+
 1. Install Android Studio and let its first launch download the Android SDK.
 2. Get the code: `git clone https://github.com/AdamNgazzou/uni-companion.git`, or Code → Download ZIP on GitHub.
 3. File → Open → choose the **`android`** folder (not the repository root). Trust the project.
