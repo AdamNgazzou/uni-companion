@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
-import androidx.security.crypto.MasterKey;
+import androidx.security.crypto.MasterKeys;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
@@ -16,10 +16,8 @@ public final class SecureTokenStore implements TokenStore {
 
     public SecureTokenStore(Context context) {
         try {
-            MasterKey key = new MasterKey.Builder(context)
-                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                    .build();
-            preferences = EncryptedSharedPreferences.create(context, "secure-session", key,
+            String key = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC);
+            preferences = EncryptedSharedPreferences.create("secure-session", key, context,
                     EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                     EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
         } catch (GeneralSecurityException | IOException e) {
