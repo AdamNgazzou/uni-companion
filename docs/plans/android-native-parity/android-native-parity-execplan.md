@@ -1,6 +1,6 @@
 # Native Java Android app that matches the React Native app
 
-Status (2026-12-29): Units 0–4 merged (batch A covered Units 2, 3 and 4). Next: batch C (Units 5 and 6), then Unit 7.
+Status (2026-12-29): Units 0–6 merged. Next: Unit 7 (hand-in, README, final check).
 
 ## Purpose / Big Picture
 
@@ -130,9 +130,10 @@ All three were answered on 2026-12-29: the person accepted recommendations 1 and
 - [x] Unit 0 — merged in PR #2 (2026-12-29). CI green: `assembleDebug`, 6 unit tests, APK artifact.
 - [x] Unit 1 — PR #3 (2026-12-29): design system, Learn / Discuss / You shell on SQLite, restyled sign-in, course and admin screens. CI green. Emulator screenshots (`screens` artifact) checked against `design/visuals-v3` and the RN components.
 - [x] Batch A (Units 2, 3, 4) — PR #4 (2026-12-29): server sign-in, register, confirm, reset, server address; ApiClient with refresh, session epochs and Idempotency-Key; per-account response cache; DemoBackend over SQLite (v3: threads, replies, redaction); Learn, course preview/join, resources by chapter, material, PDF reader; Discuss feed, thread, votes, follow, bookmarks, post options, composer with drafts. CI: build, 26 unit tests, 17 emulator screenshots.
-- [ ] Batch C: Unit 5 + Unit 6 — [ ] Unit 7
+- [x] Batch C (Units 5, 6) — PR #5 (2026-12-29): study setup, job progress and results (summary, answer, quiz with drafts and retry of missed questions, practice with hints, solutions, attempts and AI feedback), attempt results, history, practice setup, tutor home and conversation, progress, revision queue, reminders, activity inbox and preferences, my discussions, saved items, hidden participants, admin reports, phone notifications, account settings; Learn bell and resume card; course and material study rows. CI: build, unit tests, 27 emulator screenshots (server screens via a test fixture backend).
+- [ ] Unit 7
 
-Resume here: batch C (Units 5 and 6) on `feat/android-native-parity-3`: study jobs, quizzes, practice, tutor, revision, progress, history; You rows, settings, activity inbox, reminders, my discussions, saved items, reports, blocked.
+Resume here: Unit 7 on `feat/android-native-parity-4`: README and oral script, hand-in PDF update (class and entity diagrams), retire unused course-app code, final walk notes.
 
 ## Surprises & Discoveries
 
@@ -143,6 +144,9 @@ Resume here: batch C (Units 5 and 6) on `feat/android-native-parity-3`: study jo
 - 2026-12-29: `mobile/src/api/runtime.ts` derives the API origin from `Constants.expoConfig.hostUri`. A native app needs an explicit origin (open decision 1).
 
 ## Decision log
+
+- 2026-12-29: Phone push is not in the Java app. The RN app's push uses Expo's service with EAS credentials that were never set up; the Java Phone notifications screen says so and points to the in-app inbox. Reminders arrive in Activity.
+- 2026-12-29: Server-generated screens (study, tutor, practice) are built in code with `ui/Page.java` from the same layouts and styles; they keep their state across rotation via `configChanges` instead of recreation.
 
 - 2026-12-29: Discuss (Unit 4) moved into batch A, so no intermediate build has a half-working tab.
 - 2026-12-29: One `Backend` interface for both the server (`ApiClient`) and the oral demo (`DemoBackend`), so each screen has one code path; the demo answers 501 `demo_unavailable` for AI features.
