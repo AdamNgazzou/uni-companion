@@ -23,18 +23,44 @@
                 android:layout_weight="1"
                 android:contentDescription="@string/logo_description" />
 
-            <ImageButton
-                android:id="@+id/bell"
-                style="@style/IconButton"
-                android:contentDescription="@string/activity"
-                android:src="@drawable/ic_bell"
-                android:visibility="gone"
-                app:tint="@color/blue" />
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageButton
+                    android:id="@+id/bell"
+                    style="@style/IconButton"
+                    android:contentDescription="@string/activity"
+                    android:src="@drawable/ic_bell"
+                    android:visibility="gone"
+                    app:tint="@color/blue" />
+
+                <TextView
+                    android:id="@+id/bell_count"
+                    style="@style/Text.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:background="@drawable/bg_count"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:minWidth="22dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:textColor="@color/white"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
         <include
             android:id="@+id/hero"
             layout="@layout/view_hero" />
+
+        <LinearLayout
+            android:id="@+id/resume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <include
             android:id="@+id/section_courses"

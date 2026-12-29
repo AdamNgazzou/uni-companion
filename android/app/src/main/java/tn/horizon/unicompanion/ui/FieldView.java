@@ -96,6 +96,18 @@ public class FieldView extends LinearLayout {
         dispatchThawSelfOnly(container);
     }
 
+    /** For fields built in code: label, input type (multi-line gets five lines) and limit. */
+    public FieldView configure(CharSequence label, int inputType, int maxLength) {
+        setLabel(label);
+        input.setInputType(inputType);
+        if ((inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) {
+            input.setMinLines(5);
+            input.setGravity(Gravity.TOP | Gravity.START);
+        }
+        input.setFilters(new InputFilter[] {new InputFilter.LengthFilter(maxLength)});
+        return this;
+    }
+
     public void setLabel(CharSequence text) {
         ((TextView) findViewById(R.id.field_label)).setText(text);
         input.setContentDescription(text);

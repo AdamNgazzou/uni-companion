@@ -86,6 +86,13 @@
                 android:contentDescription="@string/material_video"
                 android:visibility="gone" />
 
+            <tn.horizon.unicompanion.ui.CompanionButton
+                android:id="@+id/course_history"
+                style="@style/Button.Secondary"
+                android:layout_marginTop="@dimen/gap"
+                android:text="@string/saved_sessions_course"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/footnote"
                 style="@style/Text.Small"

@@ -70,6 +70,12 @@ public class CourseActivity extends BaseActivity {
                     getString(R.string.recognise_detail), v -> setRecognised(!course.recognized));
         }
         if (course.canRead) {
+            if (!account.demo()) {
+                Ui.row(rows, R.drawable.ic_code2, getString(R.string.exercises_labs), getString(R.string.exercises_labs_detail),
+                        v -> startActivity(new Intent(this, PracticeSetupActivity.class).putExtra(Session.COURSE_ID, courseId)));
+                Ui.row(rows, R.drawable.ic_sparkle, getString(R.string.course_tutor), getString(R.string.course_tutor_detail),
+                        v -> startActivity(TutorActivity.forScope(this, courseId, null, null)));
+            }
             loadDetail();
         }
     }
@@ -96,6 +102,12 @@ public class CourseActivity extends BaseActivity {
             }
         }
         findViewById(R.id.footnote).setVisibility(View.VISIBLE);
+        if (!account.demo()) {
+            Button history = findViewById(R.id.course_history);
+            history.setVisibility(View.VISIBLE);
+            history.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)
+                    .putExtra(Session.COURSE_ID, courseId)));
+        }
     }
 
     /** resourceFormat() in course-resources.ts, plus the demo's audio and video. */

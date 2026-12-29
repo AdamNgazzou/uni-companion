@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Locale;
 
 import tn.horizon.unicompanion.model.Course;
+import tn.horizon.unicompanion.model.Study;
+import tn.horizon.unicompanion.ui.Page;
 import tn.horizon.unicompanion.ui.Ui;
 
 /** CoursesScreen in features/courses.tsx: greeting, search, My courses / Discover. */
@@ -70,6 +72,9 @@ public class LearnFragment extends TabFragment {
 
     @Override
     protected void refresh() {
+        if (!base().account().demo()) {
+            loadActivityAndResume();
+        }
         View state = root.findViewById(R.id.state);
         if (!loaded) {
             Ui.loading(state);
@@ -85,6 +90,45 @@ public class LearnFragment extends TabFragment {
                 ((LinearLayout) root.findViewById(R.id.courses)).removeAllViews();
             }
         });
+    }
+
+    /** ActivityBell's unread count, and the study session to pick up (CoursesScreen). */
+    private void loadActivityAndResume() {
+        View bell = root.findViewById(R.id.bell);
+        bell.setVisibility(View.VISIBLE);
+        bell.setOnClickListener(v -> startActivity(new Intent(requireContext(), ActivityActivity.class)));
+        load(() -> base().repository().get("/activity/count").object(), count -> {
+            int unread = count.optInt("count");
+            TextView badge = root.findViewById(R.id.bell_count);
+            badge.setText(unread > 99 ? "99+" : String.valueOf(unread));
+            badge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+            bell.setContentDescription(unread > 0 ? getString(R.string.activity_unread, unread) : getString(R.string.activity));
+        }, error -> { });
+        load(() -> Study.Job.list(base().repository().get("/study-jobs").object()), jobs -> {
+            LinearLayout resume = root.findViewById(R.id.resume);
+            resume.removeAllViews();
+            Study.Job recent = null;
+            for (Study.Job job : jobs) {
+                if (Study.pending(job.state)) {
+                    recent = job;
+                    break;
+                }
+            }
+            if (recent == null && !jobs.isEmpty()) {
+                recent = jobs.get(0);
+            }
+            if (recent == null) {
+                return;
+            }
+            Study.Job chosen = recent;
+            boolean running = Study.pending(chosen.state);
+            Page card = new Page(resume).in(new Page(resume).card(R.color.blue_soft));
+            card.title(getString(running ? R.string.session_running : R.string.pick_up_where)).setPadding(0, 0, 0, 0);
+            card.body(StudyUi.first(chosen.title, getString(R.string.saved_study_session)));
+            card.small(StudyUi.first(chosen.courseTitle, "") + " · " + StudyUi.first(chosen.scopeTitle, ""));
+            card.primary(getString(running ? R.string.view_progress : R.string.open_last_session), 0,
+                    v -> StudyUi.open(requireContext(), chosen));
+        }, error -> { });
     }
 
     private void render() {

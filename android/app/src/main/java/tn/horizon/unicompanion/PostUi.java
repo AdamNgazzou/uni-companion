@@ -94,7 +94,18 @@ final class PostUi {
         return context.getString(R.string.age_days, minutes / 1440);
     }
 
-    private static long parse(String iso) {
+    /** A short local date, such as "29 Dec". */
+    static String date(String iso) {
+        long time = parse(iso);
+        return time == 0 ? "" : new SimpleDateFormat("d MMM", Locale.getDefault()).format(new Date(time));
+    }
+
+    static String dateTime(String iso) {
+        long time = parse(iso);
+        return time == 0 ? "" : new SimpleDateFormat("d MMM HH:mm", Locale.getDefault()).format(new Date(time));
+    }
+
+    static long parse(String iso) {
         if (iso == null || iso.length() < 19) {
             return 0;
         }
