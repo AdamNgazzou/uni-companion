@@ -78,18 +78,18 @@ class Diagram(Flowable):
 
 def class_diagram(c, width, height):
     specs = [
-        ("BaseActivity", ["session extras", "language menu, logout"]),
-        ("LoginActivity", ["login(View)", "explicit intent to Home"]),
-        ("HomeActivity", ["course list", "admin button if role allows"]),
-        ("CourseActivity", ["enroll, posts, materials", "implicit intent for the PDF"]),
-        ("AdminActivity", ["addCourse()", "refuses a student"]),
-        ("CompanionDb", ["SQLiteOpenHelper", "users, courses, posts"]),
+        ("BaseActivity", ["account, role, language", "signOut(), load(work)"]),
+        ("LoginActivity", ["welcome, sign in, register", "server first, then demo"]),
+        ("MainActivity", ["Learn / Discuss / You", "Fragments + BottomNavigation"]),
+        ("CourseActivity", ["preview, join, resources", "audio and video (demo)"]),
+        ("ReaderActivity", ["PdfRenderer pages", "implicit intent: other app"]),
+        ("ThreadActivity", ["replies, votes, options", "admin deletes any post"]),
+        ("Backend", ["interface: request, download", "the /api/v1 contract"]),
+        ("ApiClient", ["tokens, one shared refresh", "HttpURLConnection"]),
+        ("DemoBackend", ["same paths from SQLite", "for the offline oral"]),
+        ("Repository", ["per-account offline copy", "reads only when offline"]),
+        ("CompanionDb", ["SQLiteOpenHelper v3", "demo data + response cache"]),
         ("AccessPolicy", ["canModerate(role)", "canAddCourse(role)"]),
-        ("PasswordHasher", ["sha256(password)", "no Android dependency"]),
-        ("User", ["id, name, email, role"]),
-        ("Course", ["id, title, description"]),
-        ("Post", ["id, author, body"]),
-        ("Material", ["id, title, kind"]),
     ]
     cols = 3
     gap_x = 8
@@ -107,7 +107,7 @@ def class_diagram(c, width, height):
         c.restoreState()
     c.setFillColor(MUTED)
     c.setFont("Times-Italic", 8)
-    c.drawString(0, 8, "Activities inherit BaseActivity. CompanionDb stores User, Course, Post and Material.")
+    c.drawString(0, 8, "Every screen extends BaseActivity and reads through Repository, over ApiClient (server) or DemoBackend (SQLite).")
 
 
 def entity(c, x, y, w, h, title, lines):
@@ -155,7 +155,7 @@ def ea_diagram(c, width, height):
     material_y = 36
     entity(c, left, user_y, entity_w, entity_h, "USER", ["id", "name, email", "password_hash, role"])
     entity(c, right, course_y, entity_w, entity_h, "COURSE", ["id", "title", "description"])
-    entity(c, left, post_y, entity_w, entity_h, "POST", ["id, body", "author_id → USER", "course_id → COURSE"])
+    entity(c, left, post_y, entity_w, entity_h, "POST", ["id, title, body, kind", "author_id → USER, anonymous", "parent_id → POST (reply)"])
     entity(c, right, material_y, entity_w, entity_h, "MATERIAL", ["id, title, kind", "kind: pdf | audio | video", "course_id → COURSE"])
 
     c.setStrokeColor(BLUE)
@@ -187,8 +187,9 @@ def ea_diagram(c, width, height):
 
     c.setFillColor(MUTED)
     c.setFont("Times-Italic", 8)
-    c.drawString(0, 12, "enrolls is stored as enrollments(user_id, course_id), primary key of both columns.")
-    c.drawString(0, 0, "A course also contains posts: COURSE 1,1 —— contains —— 0,N POST.")
+    c.drawString(0, 24, "enrolls is stored as enrollments(user_id, course_id), primary key of both columns.")
+    c.drawString(0, 12, "A course contains posts (COURSE 1,1 — 0,N POST); a thread has replies (POST 0,1 — 0,N POST).")
+    c.drawString(0, 0, "response_cache(account_id, path, body) keeps the server's answers per account for offline reading.")
 
 
 def styles():
@@ -262,41 +263,44 @@ def main():
         Paragraph("1. Project topic", h1),
         Paragraph(
             "Uni Companion is a university study application for Horizon University. "
-            "A student signs in, opens a course, reads a manual, listens to a short audio clip, "
-            "watches a short video, and writes in the course discussion. An administrator does "
-            "the same and can also add a course and delete a message.",
+            "A student signs in, joins courses, reads the course PDFs, asks the AI tutor, takes "
+            "quizzes and practice labs, and talks with classmates in the discussions, by name or "
+            "anonymously. An administrator does the same and can also add a course, recognise a "
+            "student course, review reports and delete any message.",
             body,
         ),
         Paragraph(
             "The same topic exists twice in the project folder. <b>mobile/</b> is the React Native "
             "application (Expo SDK 58, Expo Router on top of React Navigation, remote PostgreSQL "
             "through the .NET API). <b>android/</b> is the Android version required by the native "
-            "labs. It is written in Java, with XML views, explicit and implicit intents, resource "
-            "qualifiers, and a local SQLite database. The Android demo does not need the server: "
-            "the database is created and filled on the phone the first time the application opens.",
+            "labs, with the same screens and design. It is written in Java, with XML views, "
+            "explicit and implicit intents, resource qualifiers, and SQLite. Signed in to the .NET "
+            "server it shows the same data and keeps a copy per account for offline reading; with "
+            "no server, the two demo accounts run entirely from the local SQLite database.",
             body,
         ),
         Paragraph(
             "The Android version follows the labs: Lab 1 (activity), Lab 2 (views and click events), "
             "Lab 3 (explicit and implicit intents), and the chapters on menus, alternative resources "
-            "(values-fr, drawable density folders) and SQLite. It is the course-sized version of the "
-            "product, not a copy of the AI tutor.",
+            "(values-fr, drawable density folders) and SQLite. The three tabs are Fragments under a "
+            "BottomNavigationView; every other screen is an Activity reached by an explicit intent.",
             body,
         ),
         Paragraph("2. Actors", h1),
         Paragraph(
             "<b>Student.</b> A registered learner. The seeded account is Amina Ben Ali, "
-            "amina.benali@horizon.tn. A student can sign in, browse courses, join a course, open "
-            "materials, and post a message. A student cannot open the administrator screen, add a "
-            "course, or delete a message.",
+            "amina.benali@horizon.tn. A student can sign in, browse and join courses, read materials, "
+            "study with the AI tools, and post or reply in the discussions, even anonymously. A "
+            "student can delete only their own messages, and cannot add a course or review reports.",
             body,
         ),
         Paragraph(
             "<b>Administrator.</b> A staff account. The seeded account is Sami Trabelsi, "
             "sami.trabelsi@horizon.tn. An administrator can do everything a student can do, and "
-            "can also add a course and delete a discussion message. The role is a column in the "
-            "users table. The application checks it before showing the administrator button and "
-            "again before the insert or the delete.",
+            "can also add a course, recognise a student course, review reports and delete anyone's "
+            "message. The role comes from the server account (or the users table in the demo). "
+            "AccessPolicy checks it before showing those rows and options and again before the "
+            "request, and the server checks it once more.",
             body,
         ),
         Paragraph("3. Use-case specifications", h1),
@@ -304,52 +308,52 @@ def main():
     cases = [
         ("UC1 — Sign in",
          "Student or administrator.",
-         "The application has created the SQLite database and the two seeded accounts.",
-         "The person types an email and a password and presses Sign in. LoginActivity reads the users table, compares the SHA-256 hash, and starts HomeActivity with an explicit intent that carries the user id, name and role.",
-         "HomeActivity shows the person's name and role. The administrator button is visible only when the role is admin.",
-         "An empty form or a wrong password leaves the person on the login screen and shows an error. The password itself is not stored."),
-        ("UC2 — Browse courses",
+         "The application is installed. A server address is set, or the demo database exists.",
+         "The person types an email and a password and presses Sign in. ApiClient posts them to /accounts/login and keeps the refresh token in encrypted storage. If the server can't be reached, or doesn't know the two demo addresses, CompanionDb checks the SHA-256 hash of a demo account instead.",
+         "MainActivity opens on Learn with the person's first name. The You tab shows the administrator rows only for the admin role.",
+         "A wrong password shows an error and stays on the sign-in page. Register, email confirmation and password reset use the server."),
+        ("UC2 — Browse and join courses",
          "Student or administrator.",
          "The person is signed in.",
-         "HomeActivity queries the courses table and shows the titles in a list. A click builds an explicit intent to CourseActivity with the course id.",
-         "The course title and description come from the database.",
-         "If the course id is missing, CourseActivity closes."),
-        ("UC3 — Join a course",
+         "Learn lists My courses or Discover, with a search field. A course card opens CourseActivity with an explicit intent carrying the course id. The preview says how many resources it holds; Join this course posts /courses/{id}/join.",
+         "Resources, grouped by chapter, and the course discussions open once the person has joined. An administrator can open them without joining.",
+         "Offline, the last saved copy is shown with a note. Joining needs the server or the demo database."),
+        ("UC3 — Read a material",
          "Student or administrator.",
-         "A course is open.",
-         "The person presses Join this course. CompanionDb inserts a row in enrollments. The button label becomes Joined.",
-         "The pair (user id, course id) is stored. Repeating the action does not create a second row.",
-         "A role that is neither student nor admin cannot enroll. AccessPolicy.canEnroll decides that."),
-        ("UC4 — Open a material",
+         "The person can read the course.",
+         "A PDF row opens MaterialActivity, then ReaderActivity, which downloads the PDF and draws one page at a time with PdfRenderer. Open in another app sends an implicit ACTION_VIEW intent through FileProvider. In the demo, audio and video rows play the raw resources.",
+         "The page shows, with zoom and Previous / Next. The PDF stays available offline.",
+         "If no application can open a PDF, a message says so."),
+        ("UC4 — Study with the AI",
+         "Student or administrator, signed in to the server.",
+         "The course has indexed PDFs.",
+         "From a material the person asks for a summary, a quiz, a practice set or the course tutor. The request is sent once with an Idempotency-Key; JobActivity polls the session every 2.5 seconds until it is ready.",
+         "The summary links each paragraph to its PDF pages. The quiz is scored by the server and missed questions join the revision queue.",
+         "The demo answers that this needs the server. A failed session can be started again."),
+        ("UC5 — Discuss",
          "Student or administrator.",
-         "The course has material rows. kind is pdf, audio or video.",
-         "CourseActivity builds one button per material row. Audio starts the raw welcome clip. Video starts the raw introduction clip. PDF copies assets/manual.pdf into the cache and sends an implicit ACTION_VIEW intent through FileProvider.",
-         "The person hears the clip, sees the video, or the phone opens a PDF viewer.",
-         "If no application can display a PDF, a message says so. The file remains in the application assets."),
-        ("UC5 — Post a message",
-         "Student or administrator.",
-         "A course is open.",
-         "The person types a message and presses Send. CompanionDb inserts a post linked to the course and the author.",
-         "The message appears in the list with the author's name.",
-         "An empty message is ignored."),
+         "The person is signed in.",
+         "Discuss lists threads by course, recent or top, and kind. Start a conversation or Add your reply opens ComposeActivity, which saves a draft while the person types and can post anonymously.",
+         "The thread or reply appears. An anonymous post shows Anonymous student to everyone else.",
+         "An empty title or message is refused. Offline, posting fails with a message; nothing is queued."),
         ("UC6 — Delete a message",
-         "Administrator.",
-         "The person is signed in as an administrator and a post is visible.",
-         "A Delete button is shown only when AccessPolicy.canModerate is true. The person confirms in a dialog. CompanionDb deletes that post id.",
-         "The message disappears from the list.",
-         "A student does not see the button. The delete method is not called for a student."),
+         "The author, or an administrator.",
+         "A post is visible.",
+         "Post options shows Delete for the author and Delete as moderator for an administrator (AccessPolicy.canModerate). After confirming, DELETE /community/posts/{id} redacts it.",
+         "The post shows Deleted contribution; other replies stay.",
+         "A student never sees the moderator option on someone else's post, and the server refuses it anyway."),
         ("UC7 — Add a course",
          "Administrator.",
-         "The person opened AdminActivity. A student who reaches this screen is sent back.",
-         "The person types a title and a description and presses Add course. The insert of the course and its three material rows is one transaction.",
-         "The new course is in the list when the person returns home.",
+         "The person opened You, Add a course. A student who reaches the screen is sent back.",
+         "The person types a title and a description and presses Add course (POST /courses, or an insert with its three demo materials in one transaction).",
+         "The course appears in Learn, Discover.",
          "A missing title or description shows an error and writes nothing."),
         ("UC8 — Switch language",
-         "Student or administrator, including the login screen.",
-         "strings exist in res/values and res/values-fr.",
-         "The person chooses English or Français in the options menu. The choice is saved and the activity is recreated. Android loads the matching string resources.",
-         "Labels, buttons and errors are in the chosen language. Material buttons use those strings too.",
-         "The logo file also has density qualifiers (drawable-mdpi through drawable-xxxhdpi), chosen by the screen, not by this menu."),
+         "Student or administrator.",
+         "Strings exist in res/values and res/values-fr.",
+         "You, Language opens a PopupMenu from res/menu/language.xml. The choice is saved and the activity is recreated with the matching resources.",
+         "Every label is in the chosen language, including the demo's material titles.",
+         "Images have density qualifiers (drawable-mdpi to drawable-xxxhdpi), chosen by the screen."),
     ]
     for case in cases:
         story.append(use_case(h2, small, *case))
@@ -380,19 +384,20 @@ def main():
         body,
     ))
     for line in [
-        "1. Sign in as amina.benali@horizon.tn / Student123. There is no Administrator button.",
-        "2. Open Mobile Development. Join the course. Play the audio, play the video, open the PDF.",
-        "3. Send a message. A student has no Delete button.",
-        "4. Menu, Français, then English. The strings change.",
-        "5. Log out. Sign in as sami.trabelsi@horizon.tn / Admin123.",
-        "6. Add a course, go back, and see it in the list. Open Machine Learning and delete a message.",
+        "1. I already have an account. Sign in as amina.benali@horizon.tn / Student123. You has no Add a course row.",
+        "2. Learn, Discover, Mobile Development. Join. Play the audio and the video, open the PDF, then Open in another app.",
+        "3. Discuss: open the Machine Learning thread and reply. Sami's reply has no Delete for a student.",
+        "4. You, Language, Français, then English. The strings change.",
+        "5. Sign out. Sign in as sami.trabelsi@horizon.tn / Admin123.",
+        "6. You, Add a course; Learn, Discover shows it. In the thread, Post options, Delete as moderator.",
     ]:
         story.append(Paragraph(line, small))
     story.append(Spacer(1, 8))
     story.append(Paragraph(
         "Navigation in the React Native application is the external library React Navigation, used "
         "through Expo Router. Navigation in the Android application is explicit intents between "
-        "activities, which is what Lab 3 teaches, plus one implicit intent to view the manual.",
+        "activities, which is what Lab 3 teaches, Fragments for the three tabs, and one implicit "
+        "intent to open a PDF in another application.",
         body,
     ))
 
