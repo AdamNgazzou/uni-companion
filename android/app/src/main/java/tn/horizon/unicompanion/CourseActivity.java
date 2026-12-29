@@ -44,7 +44,6 @@ public class CourseActivity extends BaseActivity {
             finish();
             return;
         }
-        Ui.header(this, getString(course.joined ? R.string.course_space : R.string.explore_course));
         Ui.hero(findViewById(R.id.hero), course.title, getString(R.string.course_curated_subtitle), false);
         ((TextView) findViewById(R.id.description)).setText(course.description);
         ((TextView) findViewById(R.id.section_resources)).setText(R.string.resources);
@@ -68,13 +67,25 @@ public class CourseActivity extends BaseActivity {
         });
     }
 
-    /** Joining hides the button and says what changed, as the course preview does in the RN app. */
+    /**
+     * Joining opens the resources and discussion, as canRead does in the RN course preview.
+     * Administrators read every course without joining.
+     */
     private void refreshEnrollment(Button enroll) {
         boolean joined = database.isEnrolled(userId, courseId);
+        boolean canRead = joined || AccessPolicy.isAdmin(role);
         enroll.setVisibility(joined ? View.GONE : View.VISIBLE);
         Ui.bindNotice(findViewById(R.id.joined), joined ? getString(R.string.joined_notice) : null,
                 Ui.Tone.SUCCESS);
-        Ui.header(this, getString(joined ? R.string.course_space : R.string.explore_course));
+        Ui.header(this, getString(canRead ? R.string.course_space : R.string.explore_course));
+        int visibility = canRead ? View.VISIBLE : View.GONE;
+        for (int id : new int[] {R.id.section_resources, R.id.materials, R.id.section_discussion,
+                R.id.posts, R.id.body, R.id.send}) {
+            findViewById(id).setVisibility(visibility);
+        }
+        if (!canRead) {
+            findViewById(R.id.video).setVisibility(View.GONE);
+        }
     }
 
     private void bindMaterials() {

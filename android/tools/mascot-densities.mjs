@@ -1,5 +1,5 @@
 // Writes res/drawable-<density>/mascot.png from mobile/assets/mascot.png.
-// The largest use is 145dp (empty states), so mdpi is 145 px and the others scale from it.
+// The largest use is 230dp (welcome page), so mdpi is 230 px and the others scale from it.
 // Run from the repository root: node android/tools/mascot-densities.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -37,6 +37,6 @@ function resize(size) {
 for (const [name, factor] of Object.entries(densities)) {
   const dir = `android/app/src/main/res/drawable-${name}`;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}/mascot.png`, resize(Math.round(145 * factor)));
+  writeFileSync(`${dir}/mascot.png`, resize(Math.round(230 * factor)));
 }
 console.log('Wrote mascot.png for', Object.keys(densities).join(', '));

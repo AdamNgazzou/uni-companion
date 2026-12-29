@@ -72,6 +72,13 @@ public class LearnFragment extends Fragment {
         render();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        if (!hidden) {
+            render();
+        }
+    }
+
     private void render() {
         MainActivity activity = (MainActivity) requireActivity();
         String query = ((EditText) root.findViewById(R.id.search)).getText().toString()

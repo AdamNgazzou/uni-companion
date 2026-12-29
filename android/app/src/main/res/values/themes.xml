@@ -2,7 +2,7 @@
 <resources>
     <!-- Bridge keeps plain AppCompat widgets (our own button backgrounds) while allowing
          Material views such as BottomNavigationView. -->
-    <style name="Theme.UniCompanion" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+    <style name="Theme.UniCompanion.Base" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
         <item name="colorPrimary">@color/blue</item>
         <item name="colorPrimaryDark">@color/white</item>
         <item name="colorAccent">@color/blue</item>
@@ -11,7 +11,7 @@
         <item name="android:windowBackground">@color/white</item>
         <item name="android:statusBarColor">@color/white</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:navigationBarColor">@color/ink</item>
         <item name="android:textColorPrimary">@color/ink</item>
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:textColorHint">@color/muted</item>
@@ -20,6 +20,9 @@
         <item name="android:textViewStyle">@style/Text.Body</item>
         <item name="alertDialogTheme">@style/Theme.UniCompanion.Dialog</item>
     </style>
+
+    <!-- Below API 27 the navigation bar's icons are always light, so it stays dark (values-v27). -->
+    <style name="Theme.UniCompanion" parent="Theme.UniCompanion.Base" />
 
     <style name="Theme.UniCompanion.Dialog" parent="ThemeOverlay.AppCompat.Dialog.Alert">
         <item name="colorPrimary">@color/blue</item>

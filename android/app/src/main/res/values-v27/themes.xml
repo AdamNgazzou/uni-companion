@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From API 27 the navigation bar can draw dark icons, so it can match the white screens. -->
+    <style name="Theme.UniCompanion" parent="Theme.UniCompanion.Base">
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

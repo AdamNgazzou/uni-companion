@@ -36,8 +36,19 @@ public class YouFragment extends Fragment {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        if (!hidden) {
+            refresh();
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         MainActivity activity = (MainActivity) requireActivity();
         LinearLayout rows = root.findViewById(R.id.rows);
         rows.removeAllViews();

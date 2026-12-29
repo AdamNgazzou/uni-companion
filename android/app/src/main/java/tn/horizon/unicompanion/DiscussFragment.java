@@ -31,8 +31,19 @@ public class DiscussFragment extends Fragment {
     }
 
     @Override
+    public void onHiddenChanged(boolean hidden) {
+        if (!hidden) {
+            refresh();
+        }
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        refresh();
+    }
+
+    private void refresh() {
         MainActivity activity = (MainActivity) requireActivity();
         LinearLayout list = root.findViewById(R.id.posts);
         list.removeAllViews();
