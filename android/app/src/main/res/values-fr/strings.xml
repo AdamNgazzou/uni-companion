@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uni Companion</string>
+    <string name="login_title">Université Horizon</string>
+    <string name="email">Adresse e-mail</string>
+    <string name="password">Mot de passe</string>
+    <string name="login">Se connecter</string>
+    <string name="login_error">Vérifiez l\'adresse e-mail et le mot de passe.</string>
+    <string name="demo_accounts">Étudiant : amina.benali@horizon.tn / Student123\nAdministrateur : sami.trabelsi@horizon.tn / Admin123</string>
+    <string name="welcome">Bonjour %1$s\n%2$s</string>
+    <string name="courses">Cours</string>
+    <string name="administrator">Administrateur</string>
+    <string name="role_student">Étudiant</string>
+    <string name="role_admin">Administrateur</string>
+    <string name="enroll">Rejoindre ce cours</string>
+    <string name="enrolled">Inscrit</string>
+    <string name="discussion">Discussion</string>
+    <string name="post_hint">Écrire un message</string>
+    <string name="send">Envoyer</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="confirm_delete">Supprimer ce message ?</string>
+    <string name="users">Comptes</string>
+    <string name="new_course">Nouveau cours</string>
+    <string name="course_title">Titre du cours</string>
+    <string name="course_description">Description</string>
+    <string name="add_course">Ajouter le cours</string>
+    <string name="course_required">Un titre et une description sont obligatoires.</string>
+    <string name="course_added">Cours enregistré.</string>
+    <string name="not_admin">Seul un administrateur peut ouvrir cet écran.</string>
+    <string name="open_manual">Ouvrir le manuel</string>
+    <string name="manual_missing">Aucune application ne peut ouvrir le PDF. Le fichier reste dans les assets de l\'application.</string>
+    <string name="material_pdf">Manuel du cours (PDF)</string>
+    <string name="material_audio">Audio d\'accueil</string>
+    <string name="material_video">Vidéo d\'introduction</string>
+    <string name="english">English</string>
+    <string name="french">Français</string>
+    <string name="logout">Se déconnecter</string>
+    <string name="logo_description">Signe Uni Companion</string>
+</resources>

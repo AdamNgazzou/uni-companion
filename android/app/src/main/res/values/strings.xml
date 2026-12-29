@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Uni Companion</string>
+    <string name="login_title">Horizon University</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="login">Sign in</string>
+    <string name="login_error">Check the email and password.</string>
+    <string name="demo_accounts">Student: amina.benali@horizon.tn / Student123\nAdministrator: sami.trabelsi@horizon.tn / Admin123</string>
+    <string name="welcome">Hello %1$s\n%2$s</string>
+    <string name="courses">Courses</string>
+    <string name="administrator">Administrator</string>
+    <string name="role_student">Student</string>
+    <string name="role_admin">Administrator</string>
+    <string name="enroll">Join this course</string>
+    <string name="enrolled">Joined</string>
+    <string name="discussion">Discussion</string>
+    <string name="post_hint">Write a message</string>
+    <string name="send">Send</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm_delete">Delete this message?</string>
+    <string name="users">Accounts</string>
+    <string name="new_course">New course</string>
+    <string name="course_title">Course title</string>
+    <string name="course_description">Description</string>
+    <string name="add_course">Add course</string>
+    <string name="course_required">A title and a description are required.</string>
+    <string name="course_added">Course saved.</string>
+    <string name="not_admin">Only an administrator can open this screen.</string>
+    <string name="open_manual">Open the manual</string>
+    <string name="manual_missing">No application can open the PDF. The file is still in the app assets.</string>
+    <string name="material_pdf">Course manual (PDF)</string>
+    <string name="material_audio">Welcome audio</string>
+    <string name="material_video">Introduction video</string>
+    <string name="english">English</string>
+    <string name="french">Français</string>
+    <string name="logout">Log out</string>
+    <string name="logo_description">Uni Companion mark</string>
+</resources>
