@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build the mini-project hand-in: topic, actors, use cases, class diagram, EA diagram."""
 
+from pathlib import Path
+
 from reportlab.lib.colors import Color, white
 from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import A4
@@ -17,7 +19,7 @@ from reportlab.platypus import (
     KeepTogether,
 )
 
-OUT = "/home/lenovo/projects/mobile-project/docs/course/uni-companion-miniprojet.pdf"
+OUT = str(Path(__file__).resolve().parent / "uni-companion-miniprojet.pdf")
 BLUE = Color(7 / 255, 91 / 255, 1)
 INK = Color(16 / 255, 21 / 255, 61 / 255)
 MUTED = Color(98 / 255, 109 / 255, 140 / 255)
