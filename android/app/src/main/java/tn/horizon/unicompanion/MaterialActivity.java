@@ -24,6 +24,20 @@ public class MaterialActivity extends BaseActivity {
         Ui.row(rows, R.drawable.ic_file_text, getString(R.string.read_original),
                 getString(R.string.read_original_detail), v -> startActivity(
                         new Intent(this, ReaderActivity.class).putExtras(extras)));
+        if (!account.demo()) {
+            String courseId = extras.getStringExtra(Session.COURSE_ID);
+            String materialId = extras.getStringExtra(Session.MATERIAL_ID);
+            String chapterId = extras.getStringExtra(Session.CHAPTER_ID);
+            Ui.row(rows, R.drawable.ic_book_open, getString(R.string.summary), getString(R.string.summary_detail),
+                    v -> startActivity(StudySetupActivity.intent(this, courseId, "summary", materialId, chapterId, title, null)));
+            Ui.row(rows, R.drawable.ic_message_circle, getString(R.string.course_tutor), getString(R.string.tutor_material_detail),
+                    v -> startActivity(TutorActivity.forScope(this, courseId, materialId, chapterId)));
+            Ui.row(rows, R.drawable.ic_help_circle, getString(R.string.quiz), getString(R.string.quiz_detail),
+                    v -> startActivity(StudySetupActivity.intent(this, courseId, "quiz", materialId, chapterId, title, null)));
+            Ui.row(rows, R.drawable.ic_code2, getString(R.string.exercises_labs), getString(R.string.exercises_from_pdf),
+                    v -> startActivity(new Intent(this, PracticeSetupActivity.class).putExtra(Session.COURSE_ID, courseId)
+                            .putExtra(Session.MATERIAL_ID, materialId)));
+        }
         BookmarkControl.bind(this, findViewById(R.id.bookmark), findViewById(R.id.bookmark_error),
                 "material", extras.getStringExtra(Session.MATERIAL_ID));
         Ui.bindNotice(findViewById(R.id.notice), getString(R.string.ai_caution), Ui.Tone.INFO);

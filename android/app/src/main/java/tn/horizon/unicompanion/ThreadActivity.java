@@ -15,6 +15,8 @@ import tn.horizon.unicompanion.ui.Ui;
 /** ThreadScreen in features/community.tsx: the question, its replies, 30 a page. */
 public class ThreadActivity extends BaseActivity {
     static final String ID = "postId";
+    /** Activity and My discussions open the replies page that holds the reply. */
+    static final String REPLY_PAGE = "replyPage";
     private static final int PAGE_SIZE = 30;
 
     private String id;
@@ -31,6 +33,7 @@ public class ThreadActivity extends BaseActivity {
             return;
         }
         id = getIntent().getStringExtra(ID);
+        page = Math.max(1, getIntent().getIntExtra(REPLY_PAGE, 1));
         Ui.header(this, getString(R.string.conversation));
         findViewById(R.id.reply).setOnClickListener(v -> startActivity(
                 new Intent(this, ComposeActivity.class).putExtra(ComposeActivity.PARENT_ID, id)));

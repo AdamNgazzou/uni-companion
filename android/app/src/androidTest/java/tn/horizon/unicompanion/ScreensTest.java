@@ -17,6 +17,10 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import tn.horizon.unicompanion.data.Account;
+import tn.horizon.unicompanion.data.Profile;
+import tn.horizon.unicompanion.data.Repository;
+
 import org.junit.After;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -108,6 +112,45 @@ public class ScreensTest {
                 .putExtra(Session.VERSION_ID, "demo").putExtra(Session.TITLE, "Course manual (PDF)");
         try (ActivityScenario<MaterialActivity> scenario = ActivityScenario.launch(material)) {
             capture("14-material");
+        }
+    }
+
+    @Test
+    public void studyScreens() throws Exception {
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(server(MainActivity.class))) {
+            capture("15-learn-server");
+            selectTab(scenario, R.id.tab_you);
+            capture("16-you-server");
+        }
+        capture(JobActivity.class, "17-summary", JobActivity.ID, "j1");
+        capture(JobActivity.class, "18-quiz", JobActivity.ID, "j2");
+        capture(JobActivity.class, "19-practice", JobActivity.ID, "j3");
+        capture(AttemptActivity.class, "20-attempt", AttemptActivity.ID, "a1");
+        try (ActivityScenario<TutorActivity> scenario = ActivityScenario.launch(
+                TutorActivity.forConversation(context, "c1").setClass(context, TutorActivity.class))) {
+            server(TutorActivity.class);
+            capture("21-tutor");
+        }
+        capture(ProgressActivity.class, "22-progress", null, null);
+        capture(RevisionActivity.class, "23-revision", null, null);
+        capture(ActivityActivity.class, "24-activity", null, null);
+    }
+
+    /** A server account whose answers come from {@link FixtureBackend}. */
+    private Intent server(Class<? extends Activity> screen) throws Exception {
+        CompanionApp app = CompanionApp.of(context);
+        app.useAccount(new Account(Account.Mode.SERVER, Profile.from(new org.json.JSONObject(FixtureBackend.ME)),
+                new Repository(new FixtureBackend(), null, "u1")));
+        return new Intent(context, screen);
+    }
+
+    private void capture(Class<? extends Activity> screen, String name, String key, String value) throws Exception {
+        Intent intent = server(screen);
+        if (key != null) {
+            intent.putExtra(key, value);
+        }
+        try (ActivityScenario<Activity> scenario = ActivityScenario.launch(intent)) {
+            capture(name);
         }
     }
 

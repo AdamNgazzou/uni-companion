@@ -29,6 +29,8 @@ import tn.horizon.unicompanion.ui.Ui;
  */
 public class ReaderActivity extends BaseActivity {
     private static final String PAGE = "page";
+    /** Citations open the reader on their page. */
+    static final String START_PAGE = "startPage";
     private static final float[] ZOOMS = {1f, 1.5f, 2f, 3f};
 
     private String path;
@@ -48,9 +50,8 @@ public class ReaderActivity extends BaseActivity {
         }
         path = "/materials/" + getIntent().getStringExtra(Session.MATERIAL_ID)
                 + "/versions/" + getIntent().getStringExtra(Session.VERSION_ID);
-        if (savedInstanceState != null) {
-            page = savedInstanceState.getInt(PAGE, 1);
-        }
+        page = savedInstanceState != null ? savedInstanceState.getInt(PAGE, 1)
+                : Math.max(1, getIntent().getIntExtra(START_PAGE, 1));
         Ui.header(this, getString(R.string.original_source));
         findViewById(R.id.previous).setOnClickListener(v -> show(page - 1));
         findViewById(R.id.next).setOnClickListener(v -> show(page + 1));

@@ -88,6 +88,12 @@ public final class Ui {
         return row;
     }
 
+    public static void rowDetail(View row, CharSequence detail) {
+        TextView view = row.findViewById(R.id.row_detail);
+        view.setText(detail);
+        view.setVisibility(View.VISIBLE);
+    }
+
     public static View notice(ViewGroup parent, CharSequence message, Tone tone) {
         View notice = LayoutInflater.from(parent.getContext()).inflate(R.layout.view_notice, parent, false);
         bindNotice(notice, message, tone);

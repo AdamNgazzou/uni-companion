@@ -44,6 +44,19 @@ public class YouFragment extends TabFragment {
         Account account = base().account();
         LinearLayout rows = root.findViewById(R.id.rows);
         rows.removeAllViews();
+        if (!account.demo()) {
+            // features/personal.tsx, in its order.
+            open(rows, R.drawable.ic_graduation_cap, R.string.your_learning, R.string.your_learning_detail, ProgressActivity.class);
+            open(rows, R.drawable.ic_bell, R.string.activity, R.string.activity_detail, ActivityActivity.class);
+            open(rows, R.drawable.ic_message_circle, R.string.my_discussions, R.string.my_discussions_detail, MyDiscussionsActivity.class);
+            open(rows, R.drawable.ic_bookmark, R.string.saved_items, R.string.saved_items_detail, SavedItemsActivity.class);
+            if (AccessPolicy.canModerate(base().role())) {
+                open(rows, R.drawable.ic_flag, R.string.community_reports, R.string.community_reports_detail, ReportsActivity.class);
+            }
+            open(rows, R.drawable.ic_sparkle, R.string.course_conversations, R.string.course_conversations_detail, TutorActivity.class);
+            open(rows, R.drawable.ic_history, R.string.study_history, R.string.study_history_detail, HistoryActivity.class);
+            open(rows, R.drawable.ic_settings, R.string.account_settings, R.string.account_settings_detail, SettingsActivity.class);
+        }
         Ui.row(rows, R.drawable.ic_settings, getString(R.string.row_language),
                 getString(R.string.language_name), this::chooseLanguage);
         if (!account.demo()) {
@@ -55,6 +68,10 @@ public class YouFragment extends TabFragment {
                     getString(R.string.row_add_course_detail),
                     v -> startActivity(new Intent(requireContext(), AdminActivity.class)));
         }
+    }
+
+    private void open(LinearLayout rows, int icon, int title, int detail, Class<?> screen) {
+        Ui.row(rows, icon, getString(title), getString(detail), v -> startActivity(new Intent(requireContext(), screen)));
     }
 
     /** The language menu (res/menu/language.xml), as the course chapter on menus shows. */
