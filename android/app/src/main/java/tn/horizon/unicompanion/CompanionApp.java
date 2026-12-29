@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 
 import org.json.JSONException;
 
+import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -43,8 +44,15 @@ public final class CompanionApp extends Application {
 
     private ApiClient newClient(String origin) {
         ApiClient client = new ApiClient(origin, new HttpTransport(), new SecureTokenStore(this));
-        // A refused refresh token ends the session; the next screen sends the person to sign-in.
-        client.setSessionListener(this::forgetAccount);
+        // A refused refresh token ends the session: its offline copies go, and every screen
+        // returns to sign-in when it next shows (BaseActivity.onResume).
+        client.setSessionListener(() -> {
+            Account ended = account;
+            if (ended != null && ended.mode == Account.Mode.SERVER) {
+                ended.repository.forget();
+                forgetAccount();
+            }
+        });
         return client;
     }
 
@@ -97,14 +105,23 @@ public final class CompanionApp extends Application {
         }
     }
 
-    /** Signs out on this device and removes that account's offline copies. */
+    /**
+     * Signs out on this device and removes that account's offline copies. The tokens are gone
+     * before this returns, so sign-in can't restore the session that just ended.
+     */
     public void signOut() {
         Account current = account;
         if (current != null) {
             current.repository.forget();
         }
         forgetAccount();
-        executor.execute(api::signOut);
+        api.signOut();
+        File[] reader = new File(getCacheDir(), "reader").listFiles();
+        if (reader != null) {
+            for (File file : reader) {
+                file.delete();
+            }
+        }
     }
 
     private void forgetAccount() {

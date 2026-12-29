@@ -169,7 +169,7 @@ public final class DemoBackend implements Backend {
         String action = match.group(2);
         if ("DELETE".equals(method) && action == null) {
             // The author, or an administrator moderating, as the API allows.
-            if (post.authorId != user.id && !AccessPolicy.canModerate(user.role)) {
+            if (post.deleted || (post.authorId != user.id && !AccessPolicy.canModerate(user.role))) {
                 throw new ApiException(404, "not_found");
             }
             database.deletePost(id);
@@ -204,19 +204,23 @@ public final class DemoBackend implements Backend {
         put(json, "parentId", post.parentId == null ? JSONObject.NULL : Long.toString(post.parentId));
         put(json, "courseId", Long.toString(post.courseId));
         put(json, "courseTitle", post.courseTitle);
+        Context localized = LocaleHelper.wrap(context);
         // Messages from before threads existed have no title: their first words stand in.
         String title = post.title.isEmpty() && post.parentId == null
                 ? post.body.substring(0, Math.min(60, post.body.length())) : post.title;
-        put(json, "title", title);
-        put(json, "body", post.body);
+        // Redacted like the API: the text goes, the place in the conversation stays.
+        put(json, "title", post.deleted ? localized.getString(R.string.deleted_discussion) : title);
+        put(json, "body", post.deleted ? localized.getString(R.string.deleted_body) : post.body);
         put(json, "kind", post.kind);
         put(json, "isAnonymous", post.anonymous);
         put(json, "isSample", false);
-        put(json, "authorName", post.anonymous ? LocaleHelper.wrap(context).getString(R.string.anonymous_student)
-                : post.author);
+        put(json, "authorName", post.deleted ? localized.getString(R.string.deleted_student)
+                : post.anonymous ? localized.getString(R.string.anonymous_student) : post.author);
         put(json, "isMine", post.authorId == user.id);
-        put(json, "isOriginalPoster", post.parentId != null && post.authorId == post.threadAuthorId);
-        put(json, "isDeleted", false);
+        // Same identity mode too, so an anonymous reply never reveals the named asker.
+        put(json, "isOriginalPoster", post.parentId != null && post.authorId == post.threadAuthorId
+                && post.anonymous == post.threadAnonymous);
+        put(json, "isDeleted", post.deleted);
         put(json, "score", 0);
         put(json, "myVote", 0);
         put(json, "replyCount", post.replyCount);

@@ -32,6 +32,7 @@ public class DiscussFragment extends TabFragment {
     private int page = 1;
     private boolean coursesLoaded;
     private List<Course> courses;
+    private int generation;
 
     static Bundle forCourse(String courseId) {
         Bundle arguments = new Bundle();
@@ -129,10 +130,17 @@ public class DiscussFragment extends TabFragment {
         String path = "/community/posts?sort=" + sort + "&page=" + page
                 + (courseId.isEmpty() ? "" : "&courseId=" + Uri.encode(courseId))
                 + (kind.isEmpty() ? "" : "&kind=" + Uri.encode(kind));
+        int request = ++generation;
         load(() -> base().repository().get(path), result -> {
+            if (request != generation) {
+                return;
+            }
             Ui.loaded(state, result.offline);
             render(new Post.Page(result.object()));
         }, error -> {
+            if (request != generation) {
+                return;
+            }
             Ui.failed(state, Errors.text(requireContext(), error), v -> loadPosts());
             ((LinearLayout) root.findViewById(R.id.posts)).removeAllViews();
             root.findViewById(R.id.paging).setVisibility(View.GONE);

@@ -291,4 +291,9 @@
         <item quantity="one">%d thread</item>
         <item quantity="other">%d threads</item>
     </plurals>
+
+    <!-- Redacted contributions in the demo -->
+    <string name="deleted_discussion">Deleted discussion</string>
+    <string name="deleted_body">This contribution was deleted.</string>
+    <string name="deleted_student">Deleted student</string>
 </resources>

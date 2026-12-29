@@ -39,6 +39,8 @@ public final class SecureTokenStore implements TokenStore {
 
     @Override
     public void clear() {
-        preferences.edit().remove(KEY).commit();
+        if (!preferences.edit().remove(KEY).commit()) {
+            throw new IllegalStateException("secure_storage_unavailable");
+        }
     }
 }

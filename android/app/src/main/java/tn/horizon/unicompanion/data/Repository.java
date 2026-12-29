@@ -27,6 +27,7 @@ public final class Repository {
     private final Backend backend;
     private final ResponseCache cache;
     private final String account;
+    private volatile boolean closed;
 
     /** {@code cache} is null for the demo, which is already local. */
     public Repository(Backend backend, ResponseCache cache, String account) {
@@ -42,7 +43,7 @@ public final class Repository {
     public Result get(String path) throws OfflineException, ApiException {
         try {
             Object value = backend.request("GET", path, null);
-            if (cache != null && value != null) {
+            if (cache != null && value != null && !closed) {
                 cache.put(account, path, value.toString());
             }
             return new Result(value, false);
@@ -71,7 +72,7 @@ public final class Repository {
     public byte[] document(String path) throws OfflineException, ApiException {
         try {
             byte[] bytes = backend.download(path);
-            if (cache != null) {
+            if (cache != null && !closed) {
                 cache.putBytes(account, path, bytes);
             }
             return bytes;
@@ -84,7 +85,9 @@ public final class Repository {
         }
     }
 
+    /** Sign-out: removes the account's copies, and late answers are no longer saved. */
     public void forget() {
+        closed = true;
         if (cache != null) {
             cache.clear(account);
         }

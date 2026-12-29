@@ -283,4 +283,9 @@
         <item quantity="one">%d discussion</item>
         <item quantity="other">%d discussions</item>
     </plurals>
+
+    <!-- Redacted contributions in the demo -->
+    <string name="deleted_discussion">Discussion supprimée</string>
+    <string name="deleted_body">Cette contribution a été supprimée.</string>
+    <string name="deleted_student">Étudiant supprimé</string>
 </resources>

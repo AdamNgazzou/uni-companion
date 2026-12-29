@@ -60,10 +60,12 @@ public final class Models {
         public final int replyCount;
         /** Author of the thread this post belongs to (itself for a thread). */
         public final long threadAuthorId;
+        public final boolean threadAnonymous;
+        public final boolean deleted;
 
         public Post(long id, Long parentId, long courseId, String courseTitle, long authorId, String author,
                     String title, String body, String kind, boolean anonymous, long createdAt, int replyCount,
-                    long threadAuthorId) {
+                    long threadAuthorId, boolean threadAnonymous, boolean deleted) {
             this.id = id;
             this.parentId = parentId;
             this.courseId = courseId;
@@ -77,6 +79,8 @@ public final class Models {
             this.createdAt = createdAt;
             this.replyCount = replyCount;
             this.threadAuthorId = threadAuthorId;
+            this.threadAnonymous = threadAnonymous;
+            this.deleted = deleted;
         }
     }
 

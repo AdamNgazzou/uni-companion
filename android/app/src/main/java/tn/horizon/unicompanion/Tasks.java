@@ -6,6 +6,8 @@ import android.os.Looper;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
+import tn.horizon.unicompanion.data.ApiException;
+
 /**
  * Runs network and database work off the main thread, then hands the result back on it,
  * unless the screen that asked has been destroyed meanwhile.
@@ -42,8 +44,14 @@ public final class Tasks {
                 return;
             }
             MAIN.post(() -> {
-                if (alive(owner)) {
+                if (!alive(owner)) {
+                    return;
+                }
+                try {
                     done.accept(value);
+                } catch (RuntimeException unexpected) {
+                    // A response of an unexpected shape (null, an array…) is shown as an error.
+                    failed.accept(new ApiException(502, "invalid_response"));
                 }
             });
         });

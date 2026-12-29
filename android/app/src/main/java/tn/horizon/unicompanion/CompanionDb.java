@@ -50,6 +50,7 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 + "kind TEXT NOT NULL DEFAULT 'Discussion',"
                 + "anonymous INTEGER NOT NULL DEFAULT 0,"
                 + "created_at INTEGER NOT NULL DEFAULT 0,"
+                + "deleted INTEGER NOT NULL DEFAULT 0,"
                 + "FOREIGN KEY (course_id) REFERENCES courses(id),"
                 + "FOREIGN KEY (author_id) REFERENCES users(id))");
         db.execSQL("CREATE TABLE materials ("
@@ -86,6 +87,7 @@ public final class CompanionDb extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE posts ADD COLUMN kind TEXT NOT NULL DEFAULT 'Discussion'");
             db.execSQL("ALTER TABLE posts ADD COLUMN anonymous INTEGER NOT NULL DEFAULT 0");
             db.execSQL("ALTER TABLE posts ADD COLUMN created_at INTEGER NOT NULL DEFAULT 0");
+            db.execSQL("ALTER TABLE posts ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0");
         }
     }
 
@@ -301,7 +303,9 @@ public final class CompanionDb extends SQLiteOpenHelper {
     private static final String POST_COLUMNS = "posts.id, posts.parent_id, posts.course_id, courses.title, "
             + "posts.author_id, users.name, COALESCE(posts.title, ''), posts.body, posts.kind, posts.anonymous, "
             + "posts.created_at, (SELECT COUNT(*) FROM posts AS replies WHERE replies.parent_id = posts.id), "
-            + "COALESCE((SELECT thread.author_id FROM posts AS thread WHERE thread.id = posts.parent_id), posts.author_id) "
+            + "COALESCE((SELECT thread.author_id FROM posts AS thread WHERE thread.id = posts.parent_id), posts.author_id), "
+            + "COALESCE((SELECT thread.anonymous FROM posts AS thread WHERE thread.id = posts.parent_id), posts.anonymous), "
+            + "posts.deleted "
             + "FROM posts JOIN users ON users.id = posts.author_id JOIN courses ON courses.id = posts.course_id ";
 
     /** Threads, newest first, optionally for one course or kind. Old messages have no title. */
@@ -367,7 +371,8 @@ public final class CompanionDb extends SQLiteOpenHelper {
                 result.add(new Models.Post(cursor.getLong(0), cursor.isNull(1) ? null : cursor.getLong(1),
                         cursor.getLong(2), cursor.getString(3), cursor.getLong(4), cursor.getString(5),
                         cursor.getString(6), cursor.getString(7), cursor.getString(8), cursor.getInt(9) == 1,
-                        cursor.getLong(10), cursor.getInt(11), cursor.getLong(12)));
+                        cursor.getLong(10), cursor.getInt(11), cursor.getLong(12), cursor.getInt(13) == 1,
+                        cursor.getInt(14) == 1));
             }
         } finally {
             cursor.close();
@@ -380,11 +385,15 @@ public final class CompanionDb extends SQLiteOpenHelper {
         return insertPost(getWritableDatabase(), courseId, authorId, parentId, title, body.trim(), kind, anonymous);
     }
 
-    /** Deleting a thread removes its replies too. */
+    /**
+     * Redacts one contribution, as the community API does: its text goes, the conversation and
+     * everyone else's replies stay.
+     */
     public void deletePost(long postId) {
-        SQLiteDatabase db = getWritableDatabase();
-        db.delete("posts", "parent_id = ?", new String[]{Long.toString(postId)});
-        db.delete("posts", "id = ?", new String[]{Long.toString(postId)});
+        ContentValues values = new ContentValues();
+        values.put("deleted", 1);
+        values.put("body", "");
+        getWritableDatabase().update("posts", values, "id = ?", new String[]{Long.toString(postId)});
     }
 
     public long addCourse(String title, String description) {

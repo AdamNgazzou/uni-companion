@@ -61,6 +61,7 @@ public class ReaderActivity extends BaseActivity {
             show(page);
         });
         findViewById(R.id.open_external).setOnClickListener(v -> openElsewhere());
+        setControlsEnabled(false);
         download();
     }
 
@@ -78,7 +79,9 @@ public class ReaderActivity extends BaseActivity {
             if (bytes.length < 5 || !"%PDF-".equals(new String(bytes, 0, 5, StandardCharsets.US_ASCII))) {
                 throw new IOException("not_pdf");
             }
-            File target = new File(new File(getCacheDir(), "reader"), "document.pdf");
+            // One file per document; sign-out empties this folder.
+            File target = new File(new File(getCacheDir(), "reader"),
+                    Integer.toHexString(path.hashCode()) + ".pdf");
             File directory = target.getParentFile();
             if (directory != null && !directory.exists() && !directory.mkdirs()) {
                 throw new IOException("cache");
@@ -93,6 +96,7 @@ public class ReaderActivity extends BaseActivity {
             try {
                 descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
                 renderer = new PdfRenderer(descriptor);
+                setControlsEnabled(true);
                 show(Math.min(page, renderer.getPageCount()));
             } catch (IOException e) {
                 Ui.failed(state, getString(R.string.pdf_unreadable), v -> download());
@@ -121,7 +125,17 @@ public class ReaderActivity extends BaseActivity {
         }
     }
 
+    private void setControlsEnabled(boolean enabled) {
+        for (int id : new int[] {R.id.zoom_in, R.id.zoom_out, R.id.toggle_text, R.id.open_external,
+                R.id.previous, R.id.next}) {
+            findViewById(id).setEnabled(enabled);
+        }
+    }
+
     private void draw() {
+        if (renderer == null) {
+            return;
+        }
         int width = findViewById(R.id.page_scroll).getWidth();
         if (width == 0) {
             findViewById(R.id.page_scroll).post(this::draw);
@@ -144,9 +158,16 @@ public class ReaderActivity extends BaseActivity {
         text.setText(R.string.loading);
         int requested = page;
         load(() -> repository().get(path + "/pages/" + requested), result -> {
+            if (requested != page || !showText) {
+                return;
+            }
             String body = result.object().optString("text").trim();
             text.setText(body.isEmpty() ? getString(R.string.no_page_text) : body);
-        }, error -> text.setText(Errors.text(this, error)));
+        }, error -> {
+            if (requested == page) {
+                text.setText(Errors.text(this, error));
+            }
+        });
     }
 
     private void setZoom(int level) {
@@ -176,6 +197,7 @@ public class ReaderActivity extends BaseActivity {
     protected void onDestroy() {
         if (renderer != null) {
             renderer.close();
+            renderer = null;
         }
         try {
             if (descriptor != null) {

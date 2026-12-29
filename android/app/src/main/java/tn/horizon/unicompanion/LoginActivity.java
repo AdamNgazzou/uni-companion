@@ -232,7 +232,6 @@ public class LoginActivity extends BaseActivity {
             throws OfflineException, ApiException, JSONException {
         try {
             app.api().signIn(address, secret);
-            return app.signedInToServer(Profile.from(app.api().get("/accounts/me")));
         } catch (OfflineException | ApiException e) {
             boolean demoAllowed = e instanceof OfflineException || ((ApiException) e).status == 401;
             Models.User demo = demoAllowed ? app.database().findUser(address, secret) : null;
@@ -240,6 +239,13 @@ public class LoginActivity extends BaseActivity {
                 throw e;
             }
             return app.signedInToDemo(demo);
+        }
+        // Signed in to the server: its profile completes the session, or the session is undone.
+        try {
+            return app.signedInToServer(Profile.from(app.api().get("/accounts/me")));
+        } catch (OfflineException | ApiException | RuntimeException e) {
+            app.api().signOut();
+            throw e;
         }
     }
 

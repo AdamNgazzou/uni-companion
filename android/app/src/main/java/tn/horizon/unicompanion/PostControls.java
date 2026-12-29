@@ -118,8 +118,8 @@ final class PostControls {
                 "report".equals(action) ? new JSONObject().put("reason", reason) : null), result -> {
             confirm = "";
             expanded = false;
-            // Hiding someone, or deleting the thread itself, leaves nothing to show here.
-            if ("block".equals(action) || ("delete".equals(action) && post.parentId == null)) {
+            // Hiding someone leaves nothing to show here; a deletion is redacted in place.
+            if ("block".equals(action)) {
                 activity.finish();
                 return;
             }

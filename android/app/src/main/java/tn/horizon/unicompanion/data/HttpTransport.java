@@ -35,8 +35,18 @@ public final class HttpTransport implements Transport {
                 }
             }
             int status = connection.getResponseCode();
-            InputStream stream = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
-            return new Response(status, stream == null ? null : read(stream));
+            if (status >= 400) {
+                // The status is what matters; an unreadable error body must not look offline.
+                byte[] problem = null;
+                try {
+                    InputStream errors = connection.getErrorStream();
+                    problem = errors == null ? null : read(errors);
+                } catch (IOException ignored) {
+                    // Keep the status alone.
+                }
+                return new Response(status, problem);
+            }
+            return new Response(status, read(connection.getInputStream()));
         } catch (IOException e) {
             throw new OfflineException("Could not reach " + url, e);
         } finally {

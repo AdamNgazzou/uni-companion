@@ -21,6 +21,7 @@ public class ThreadActivity extends BaseActivity {
     private int page = 1;
     private Post thread;
     private boolean following;
+    private int generation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,7 +95,11 @@ public class ThreadActivity extends BaseActivity {
     private void loadReplies() {
         View state = findViewById(R.id.replies_state);
         Ui.loading(state);
+        int request = ++generation;
         load(() -> repository().get("/community/posts/" + id + "/replies?page=" + page), result -> {
+            if (request != generation) {
+                return;
+            }
             Ui.loaded(state, result.offline);
             showReplies(new Post.Page(result.object()));
         }, error -> Ui.failed(state, Errors.text(this, error), v -> loadReplies()));

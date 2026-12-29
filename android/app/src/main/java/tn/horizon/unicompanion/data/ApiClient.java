@@ -27,6 +27,11 @@ public final class ApiClient implements Backend {
     private final Transport transport;
     private final TokenStore store;
     private volatile String access;
+    /** Bumped on every sign-in and sign-out: answers to an older session are thrown away. */
+    private volatile int epoch;
+    /** A refresh that just failed offline is shared with the callers waiting behind it. */
+    private OfflineException recentRefreshFailure;
+    private long recentRefreshFailureAt;
     private volatile SessionListener listener = () -> { };
 
     public ApiClient(String origin, Transport transport, TokenStore store) {
@@ -53,15 +58,17 @@ public final class ApiClient implements Backend {
             JSONObject body = new JSONObject();
             put(body, "email", email.trim());
             put(body, "password", password);
-            adopt((JSONObject) exchange("POST", "/accounts/login", body, null, null, false));
+            adopt((JSONObject) exchange("POST", "/accounts/login", body, null, null, false), epoch);
         }
     }
 
-    /** Signs out on this device: the tokens are forgotten, as in the React Native app. */
+    /**
+     * Signs out on this device: the tokens are forgotten, as in the React Native app. It doesn't
+     * wait for the lock, so a slow refresh can't hold up the main thread; the epoch makes that
+     * refresh's answer void.
+     */
     public void signOut() {
-        synchronized (lock) {
-            clearLocked();
-        }
+        clearLocked();
     }
 
     @Override
@@ -87,19 +94,20 @@ public final class ApiClient implements Backend {
         if (!path.startsWith("/") || path.startsWith("//") || path.contains("..")) {
             throw new IllegalArgumentException("Invalid API path");
         }
+        int session = epoch;
         if (authenticated && access == null) {
-            renew(null);
+            renew(null, session);
         }
         String used = access;
         try {
-            return exchange(method, path, body, key, authenticated ? used : null, binary);
+            return current(session, exchange(method, path, body, key, authenticated ? used : null, binary));
         } catch (ApiException e) {
             if (!authenticated || e.status != 401) {
                 throw e;
             }
-            renew(used);
+            renew(used, session);
             // Same method, body and Idempotency-Key, retried once with the new token.
-            return exchange(method, path, body, key, access, binary);
+            return current(session, exchange(method, path, body, key, access, binary));
         }
     }
 
@@ -107,10 +115,16 @@ public final class ApiClient implements Backend {
      * Refreshes unless another call already replaced the token that failed, so concurrent 401s
      * share one refresh.
      */
-    private void renew(String failed) throws OfflineException, ApiException {
+    private void renew(String failed, int session) throws OfflineException, ApiException {
         synchronized (lock) {
+            if (session != epoch) {
+                throw new ApiException(401, "session_changed");
+            }
             if (access != null && !Objects.equals(access, failed)) {
                 return;
+            }
+            if (recentRefreshFailure != null && System.currentTimeMillis() - recentRefreshFailureAt < 3000) {
+                throw recentRefreshFailure;
             }
             String token = store.get();
             if (token == null) {
@@ -119,7 +133,12 @@ public final class ApiClient implements Backend {
             JSONObject body = new JSONObject();
             put(body, "refreshToken", token);
             try {
-                adopt((JSONObject) exchange("POST", "/accounts/refresh", body, null, null, false));
+                adopt((JSONObject) exchange("POST", "/accounts/refresh", body, null, null, false), session);
+                recentRefreshFailure = null;
+            } catch (OfflineException e) {
+                recentRefreshFailure = e;
+                recentRefreshFailureAt = System.currentTimeMillis();
+                throw e;
             } catch (ApiException e) {
                 if (e.status == 401) {
                     clearLocked();
@@ -130,18 +149,36 @@ public final class ApiClient implements Backend {
         }
     }
 
-    private void adopt(JSONObject tokens) throws ApiException {
+    /** Drops an answer that arrived after the session it belongs to ended. */
+    private Object current(int session, Object value) throws ApiException {
+        if (session != epoch) {
+            throw new ApiException(401, "session_changed");
+        }
+        return value;
+    }
+
+    private void adopt(JSONObject tokens, int session) throws ApiException {
+        if (session != epoch) {
+            throw new ApiException(401, "session_changed");
+        }
         String refresh = tokens == null ? null : tokens.optString("refreshToken", null);
         String next = tokens == null ? null : tokens.optString("accessToken", null);
         if (refresh == null || next == null) {
             throw new ApiException(502, "invalid_token_response");
         }
         store.set(refresh);
+        if (session != epoch) {
+            // Signed out while saving: don't leave this token behind.
+            store.clear();
+            throw new ApiException(401, "session_changed");
+        }
         access = next;
     }
 
     private void clearLocked() {
+        epoch++;
         access = null;
+        recentRefreshFailure = null;
         store.clear();
     }
 

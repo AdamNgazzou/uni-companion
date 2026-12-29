@@ -31,6 +31,16 @@ public abstract class BaseActivity extends AppCompatActivity {
         return true;
     }
 
+    /** A refused refresh or a sign-out elsewhere ends this screen's session. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (account != null && app().account() != account) {
+            account = null;
+            readSession();
+        }
+    }
+
     public Account account() {
         return account;
     }
