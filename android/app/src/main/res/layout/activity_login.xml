@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Screen">
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center_horizontal"
+        android:contentDescription="@string/logo_description"
+        android:src="@drawable/logo" />
+
+    <TextView
+        style="@style/Title"
+        android:gravity="center"
+        android:text="@string/login_title" />
+
+    <EditText
+        android:id="@+id/email"
+        style="@style/Field"
+        android:hint="@string/email"
+        android:inputType="textEmailAddress" />
+
+    <EditText
+        android:id="@+id/password"
+        style="@style/Field"
+        android:hint="@string/password"
+        android:inputType="textPassword" />
+
+    <Button
+        android:id="@+id/login"
+        style="@style/PrimaryButton"
+        android:onClick="login"
+        android:text="@string/login" />
+
+    <TextView
+        android:id="@+id/error"
+        style="@style/Body"
+        android:paddingTop="8dp"
+        android:textColor="@color/orange" />
+
+    <TextView
+        style="@style/Body"
+        android:paddingTop="16dp"
+        android:text="@string/demo_accounts"
+        android:textColor="@color/muted" />
+</LinearLayout>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Screen">
+
+    <TextView
+        style="@style/Title"
+        android:text="@string/users" />
+
+    <ListView
+        android:id="@+id/users"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        style="@style/Body"
+        android:paddingTop="8dp"
+        android:text="@string/new_course"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/course_title"
+        style="@style/Field"
+        android:hint="@string/course_title" />
+
+    <EditText
+        android:id="@+id/course_description"
+        style="@style/Field"
+        android:hint="@string/course_description" />
+
+    <Button
+        android:id="@+id/add_course"
+        style="@style/AccentButton"
+        android:text="@string/add_course" />
+</LinearLayout>
