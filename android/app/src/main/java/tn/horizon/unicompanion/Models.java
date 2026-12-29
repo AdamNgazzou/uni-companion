@@ -27,11 +27,15 @@ public final class Models {
         public final long id;
         public final String title;
         public final String description;
+        public final int materialCount;
+        public final boolean joined;
 
-        public Course(long id, String title, String description) {
+        public Course(long id, String title, String description, int materialCount, boolean joined) {
             this.id = id;
             this.title = title;
             this.description = description;
+            this.materialCount = materialCount;
+            this.joined = joined;
         }
 
         @Override
@@ -44,11 +48,16 @@ public final class Models {
         public final long id;
         public final String author;
         public final String body;
+        public final long courseId;
+        /** Set when the post is shown outside its course (the Discuss tab). */
+        public final String courseTitle;
 
-        public Post(long id, String author, String body) {
+        public Post(long id, String author, String body, long courseId, String courseTitle) {
             this.id = id;
             this.author = author;
             this.body = body;
+            this.courseId = courseId;
+            this.courseTitle = courseTitle;
         }
     }
 

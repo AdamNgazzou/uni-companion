@@ -1,40 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Uni Companion</string>
-    <string name="login_title">Université Horizon</string>
+    <string name="university">Université Horizon</string>
+    <string name="logo_description">Uni Companion</string>
+    <string name="mascot_description">L\'étoile orange d\'Uni Companion tenant un carnet</string>
+    <string name="go_back">Retour</string>
+    <string name="show_password">Afficher le mot de passe</string>
+    <string name="hide_password">Masquer le mot de passe</string>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="activity">Activité</string>
+
+    <string name="welcome_title">Grandes idées.\nPetits déclics.</string>
+    <string name="welcome_body">Tes cours de l\'université, des explications plus claires et des exercices qui font tilt.</string>
+    <string name="get_started">C’est parti</string>
+    <string name="have_account">J’ai déjà un compte</string>
+    <string name="back">Retour</string>
+    <string name="login_hero">Content de te revoir.</string>
+    <string name="login_subtitle">Un petit progrès commence ici.</string>
     <string name="email">Adresse e-mail</string>
     <string name="password">Mot de passe</string>
     <string name="login">Se connecter</string>
-    <string name="login_error">Vérifiez l\'adresse e-mail et le mot de passe.</string>
-    <string name="demo_accounts">Étudiant : amina.benali@horizon.tn / Student123\nAdministrateur : sami.trabelsi@horizon.tn / Admin123</string>
-    <string name="welcome">Bonjour %1$s\n%2$s</string>
-    <string name="courses">Cours</string>
-    <string name="administrator">Administrateur</string>
-    <string name="role_student">Étudiant</string>
-    <string name="role_admin">Administrateur</string>
+    <string name="login_error">Vérifie l\'adresse e-mail et le mot de passe.</string>
+    <string name="demo_accounts">Comptes de démonstration\nÉtudiant : amina.benali@horizon.tn / Student123\nAdministrateur : sami.trabelsi@horizon.tn / Admin123</string>
+
+    <string name="tab_learn">Apprendre</string>
+    <string name="tab_discuss">Discuter</string>
+    <string name="tab_you">Toi</string>
+
+    <string name="learn_hero">Un petit progrès, %1$s ?</string>
+    <string name="learn_subtitle">Ton prochain « ah, j\'ai compris » commence ici.</string>
+    <string name="friend">l\'ami</string>
+    <string name="your_courses">Tes cours</string>
+    <string name="find_course">Trouver un cours…</string>
+    <string name="my_courses">Mes cours</string>
+    <string name="discover">Découvrir</string>
+    <string name="discover_hint">Explore un cours, puis choisis de le rejoindre.</string>
+    <string name="admin_curated">Sélectionné par l\'admin</string>
+    <plurals name="resources_count">
+        <item quantity="one">%1$s · %2$d ressource</item>
+        <item quantity="other">%1$s · %2$d ressources</item>
+    </plurals>
+    <string name="no_matches">Aucun résultat pour l\'instant.</string>
+    <string name="no_matches_body">Essaie un autre titre de cours.</string>
+    <string name="semester_starts">Ton semestre commence ici.</string>
+    <string name="semester_starts_body">Découvre les cours et rejoins ceux que tu étudies.</string>
+    <string name="explore_courses">Explorer les cours</string>
+
+    <string name="course_space">Espace du cours</string>
+    <string name="explore_course">Explorer ce cours</string>
+    <string name="course_curated_subtitle">Sélectionné par l\'admin · Université Horizon</string>
     <string name="enroll">Rejoindre ce cours</string>
     <string name="enrolled">Inscrit</string>
+    <string name="joined_notice">Tu as rejoint ce cours. Ses ressources et sa discussion te sont ouvertes.</string>
+    <string name="resources">Ressources</string>
+    <string name="material_pdf">Manuel du cours (PDF)</string>
+    <string name="material_pdf_detail">S\'ouvre dans ton lecteur PDF</string>
+    <string name="material_audio">Audio d\'accueil</string>
+    <string name="material_audio_detail">Se joue sur ce téléphone</string>
+    <string name="material_video">Vidéo d\'introduction</string>
+    <string name="material_video_detail">Se lit ci-dessous</string>
+    <string name="open_manual">Ouvrir le manuel</string>
+    <string name="manual_missing">Aucune application ne peut ouvrir le PDF. Le fichier reste dans les assets de l\'application.</string>
     <string name="discussion">Discussion</string>
-    <string name="post_hint">Écrire un message</string>
+    <string name="post_label">Pose une question ou partage quelque chose</string>
     <string name="send">Envoyer</string>
     <string name="delete">Supprimer</string>
     <string name="cancel">Annuler</string>
     <string name="confirm_delete">Supprimer ce message ?</string>
-    <string name="users">Comptes</string>
+    <string name="no_posts">Pas encore de messages.</string>
+    <string name="no_posts_body">Lance la conversation de ce cours.</string>
+
+    <string name="discuss_title">Discuter</string>
+    <string name="discuss_hero">Demande, réponds, fais tilt.</string>
+    <string name="discuss_subtitle">Les derniers messages de tes espaces de cours.</string>
+    <string name="discuss_empty">La conversation commence avec toi.</string>
+    <string name="discuss_empty_body">Ouvre un cours et pose la première question.</string>
+
+    <string name="your_corner">Ton coin</string>
+    <string name="make_progress">Progresse à ta façon</string>
+    <string name="row_courses">Mes cours</string>
+    <plurals name="row_courses_detail">
+        <item quantity="one">%d espace pour apprendre ensemble</item>
+        <item quantity="other">%d espaces pour apprendre ensemble</item>
+    </plurals>
+    <!-- The language this file is in, shown on the Language row. -->
+    <string name="language_name">Français</string>
+    <string name="row_language">Langue</string>
+    <string name="row_add_course">Ajouter un cours</string>
+    <string name="row_add_course_detail">Publier un espace de cours sélectionné par l\'admin</string>
+    <string name="university_notice">Ton compte appartient à l\'Université Horizon. Un cours reconnu a été revu par l\'admin ; ce n\'est pas une accréditation de l\'université.</string>
+    <string name="sign_out">Se déconnecter sur cet appareil</string>
+    <string name="role_student">Étudiant</string>
+    <string name="role_admin">Administrateur</string>
+    <string name="english">English</string>
+    <string name="french">Français</string>
+
     <string name="new_course">Nouveau cours</string>
+    <string name="admin_hero">Ajoute un espace de cours.</string>
+    <string name="admin_subtitle">Il apparaît comme sélectionné par l\'admin pour chaque étudiant.</string>
     <string name="course_title">Titre du cours</string>
     <string name="course_description">Description</string>
     <string name="add_course">Ajouter le cours</string>
     <string name="course_required">Un titre et une description sont obligatoires.</string>
-    <string name="course_added">Cours enregistré.</string>
+    <string name="course_added">Cours enregistré. Les étudiants le trouvent dans Découvrir.</string>
     <string name="not_admin">Seul un administrateur peut ouvrir cet écran.</string>
-    <string name="open_manual">Ouvrir le manuel</string>
-    <string name="manual_missing">Aucune application ne peut ouvrir le PDF. Le fichier reste dans les assets de l\'application.</string>
-    <string name="material_pdf">Manuel du cours (PDF)</string>
-    <string name="material_audio">Audio d\'accueil</string>
-    <string name="material_video">Vidéo d\'introduction</string>
-    <string name="english">English</string>
-    <string name="french">Français</string>
-    <string name="logout">Se déconnecter</string>
-    <string name="logo_description">Signe Uni Companion</string>
+    <string name="users">Comptes</string>
 </resources>

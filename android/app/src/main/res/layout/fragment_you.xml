@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ProfileScreen in features/personal.tsx. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Page">
+
+        <include layout="@layout/view_header" />
+
+        <include
+            android:id="@+id/hero"
+            layout="@layout/view_hero" />
+
+        <TextView
+            android:id="@+id/email"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap" />
+
+        <include
+            android:id="@+id/section_progress"
+            layout="@layout/view_section" />
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <include
+            android:id="@+id/notice"
+            layout="@layout/view_notice" />
+
+        <tn.horizon.unicompanion.ui.CompanionButton
+            android:id="@+id/sign_out"
+            style="@style/Button.Quiet"
+            android:layout_marginTop="@dimen/gap"
+            android:drawableEnd="@drawable/ic_log_out"
+            android:text="@string/sign_out" />
+    </LinearLayout>
+</ScrollView>

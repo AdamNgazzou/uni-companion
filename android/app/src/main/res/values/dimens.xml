@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spacing from mobile/src/ui.tsx: 22 gutters, 18 main gaps, 56 buttons, 48 icon controls. -->
+<resources>
+    <dimen name="gutter">22dp</dimen>
+    <dimen name="gap">18dp</dimen>
+    <dimen name="gap_small">10dp</dimen>
+    <dimen name="button_height">56dp</dimen>
+    <dimen name="icon_button">48dp</dimen>
+    <dimen name="icon">22dp</dimen>
+    <dimen name="tab_bar_height">70dp</dimen>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_learn"
+        android:icon="@drawable/ic_graduation_cap"
+        android:title="@string/tab_learn" />
+    <item
+        android:id="@+id/tab_discuss"
+        android:icon="@drawable/ic_message_circle"
+        android:title="@string/tab_discuss" />
+    <item
+        android:id="@+id/tab_you"
+        android:icon="@drawable/ic_user_round"
+        android:title="@string/tab_you" />
+</menu>

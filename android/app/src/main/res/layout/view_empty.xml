@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty in mobile/src/ui.tsx: the star, a title, a line of help, an optional action. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="24dp"
+    android:paddingBottom="24dp">
+
+    <ImageView
+        android:layout_width="145dp"
+        android:layout_height="145dp"
+        android:contentDescription="@string/mascot_description"
+        android:src="@drawable/mascot" />
+
+    <TextView
+        android:id="@+id/empty_title"
+        style="@style/Text.Title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/empty_body"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textColor="@color/muted" />
+
+    <tn.horizon.unicompanion.ui.CompanionButton
+        android:id="@+id/empty_action"
+        style="@style/Button.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,6 +1,6 @@
 # Native Java Android app that matches the React Native app
 
-Status (2026-12-29): Unit 0 in progress on `feat/android-native-parity-0`. Builds run on GitHub CI because `C:` has 2.1 GB free.
+Status (2026-12-29): Units 0 and 1 merged. The rest runs in three batches (2+3, 4, 5+6), then Unit 7.
 
 ## Purpose / Big Picture
 
@@ -127,10 +127,11 @@ All three were answered on 2026-12-29: the person accepted recommendations 1 and
 
 ## Progress
 
-- [ ] Unit 0 — toolchain, fonts, CI, sync script written; waiting on the first CI run (2026-12-29).
-- [ ] Unit 1 — [ ] Unit 2 — [ ] Unit 3 — [ ] Unit 4 — [ ] Unit 5 — [ ] Unit 6 — [ ] Unit 7
+- [x] Unit 0 — merged in PR #2 (2026-12-29). CI green: `assembleDebug`, 6 unit tests, APK artifact.
+- [x] Unit 1 — PR #3 (2026-12-29): design system, Learn / Discuss / You shell on SQLite, restyled sign-in, course and admin screens. CI green. Emulator screenshots (`screens` artifact) checked against `design/visuals-v3` and the RN components.
+- [ ] Batch A: Unit 2 + Unit 3 — [ ] Batch B: Unit 4 — [ ] Batch C: Unit 5 + Unit 6 — [ ] Unit 7
 
-Resume here: Unit 0 on `feat/android-native-parity-0`. Next: push, open the draft PR, get the Android CI run green, review, merge. Then Unit 1.
+Resume here: Batch A (Units 2 and 3) on `feat/android-native-parity-2`. Write the whole batch, then push once and read CI and the `screens` artifact.
 
 ## Surprises & Discoveries
 
@@ -141,6 +142,9 @@ Resume here: Unit 0 on `feat/android-native-parity-0`. Next: push, open the draf
 - 2026-12-29: `mobile/src/api/runtime.ts` derives the API origin from `Constants.expoConfig.hostUri`. A native app needs an explicit origin (open decision 1).
 
 ## Decision log
+
+- 2026-12-29: The person asked for bigger steps with checks only at the end. Units 2–6 are delivered as three PRs (2+3, 4, 5+6), each validated once by CI and the emulator screenshots.
+- 2026-12-29: The CI `screens` job (emulator, API 30) captures every screen on pull requests. It replaces the manual side-by-side walk for design checks; a phone walk stays in Unit 7.
 
 - 2026-12-29: Builds and tests run on GitHub Actions (`android.yml`). The person approved it because `C:` is full. Local Windows builds remain optional.
 - 2026-12-29: Server address field + Windows port proxy for the phone; Fragments for the three tabs (the person accepted the recommendations).

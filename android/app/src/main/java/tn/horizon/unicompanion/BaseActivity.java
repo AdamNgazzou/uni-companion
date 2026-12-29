@@ -2,14 +2,13 @@ package tn.horizon.unicompanion;
 
 import android.content.Context;
 import android.content.Intent;
-import android.view.Menu;
-import android.view.MenuItem;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public abstract class BaseActivity extends AppCompatActivity {
     protected long userId = -1;
     protected String userName = "";
+    protected String email = "";
     protected String role = "";
 
     @Override
@@ -17,20 +16,11 @@ public abstract class BaseActivity extends AppCompatActivity {
         super.attachBaseContext(LocaleHelper.wrap(newBase));
     }
 
-    protected boolean showLogout() {
-        return true;
-    }
-
     protected boolean readSession() {
         userId = getIntent().getLongExtra(Session.USER_ID, -1);
-        userName = getIntent().getStringExtra(Session.NAME);
-        role = getIntent().getStringExtra(Session.ROLE);
-        if (userName == null) {
-            userName = "";
-        }
-        if (role == null) {
-            role = "";
-        }
+        userName = valueOrEmpty(getIntent().getStringExtra(Session.NAME));
+        email = valueOrEmpty(getIntent().getStringExtra(Session.EMAIL));
+        role = valueOrEmpty(getIntent().getStringExtra(Session.ROLE));
         if (userId < 0) {
             startActivity(new Intent(this, LoginActivity.class));
             finish();
@@ -42,39 +32,47 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void copySession(Intent intent) {
         intent.putExtra(Session.USER_ID, userId);
         intent.putExtra(Session.NAME, userName);
+        intent.putExtra(Session.EMAIL, email);
         intent.putExtra(Session.ROLE, role);
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.main, menu);
-        MenuItem logout = menu.findItem(R.id.action_logout);
-        if (logout != null) {
-            logout.setVisible(showLogout());
-        }
-        return true;
+    /** Explicit intent to another screen, carrying the signed-in person. */
+    public Intent sessionIntent(Class<?> screen) {
+        Intent intent = new Intent(this, screen);
+        copySession(intent);
+        return intent;
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == R.id.action_english) {
-            LocaleHelper.setLanguage(this, "en");
-            recreate();
-            return true;
-        }
-        if (id == R.id.action_french) {
-            LocaleHelper.setLanguage(this, "fr");
-            recreate();
-            return true;
-        }
-        if (id == R.id.action_logout) {
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+    public long userId() {
+        return userId;
+    }
+
+    public String userName() {
+        return userName;
+    }
+
+    public String email() {
+        return email;
+    }
+
+    public String role() {
+        return role;
+    }
+
+    /** Back to sign-in with a fresh task, so Back can't return to a signed-in screen. */
+    public void signOut() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    public void setLanguage(String language) {
+        LocaleHelper.setLanguage(this, language);
+        recreate();
+    }
+
+    private static String valueOrEmpty(String value) {
+        return value == null ? "" : value;
     }
 }

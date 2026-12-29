@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Children of FieldView: Field in mobile/src/ui.tsx (label, bordered input, eye toggle, error). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <TextView
+        android:id="@+id/field_label"
+        style="@style/Text.Label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:id="@+id/field_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_input"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/field_input"
+            style="@style/Input"
+            android:layout_width="0dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/field_eye"
+            style="@style/IconButton"
+            android:contentDescription="@string/show_password"
+            android:src="@drawable/ic_eye"
+            android:visibility="gone"
+            app:tint="@color/muted" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/field_error"
+        style="@style/Text.Small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="@color/red"
+        android:visibility="gone" />
+</merge>

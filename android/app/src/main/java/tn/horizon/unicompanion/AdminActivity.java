@@ -1,12 +1,14 @@
 package tn.horizon.unicompanion;
 
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.EditText;
-import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import tn.horizon.unicompanion.ui.FieldView;
+import tn.horizon.unicompanion.ui.Ui;
+
+/** Administrator only: add an admin-curated course to SQLite and see the accounts. */
 public class AdminActivity extends BaseActivity {
     private CompanionDb database;
 
@@ -23,15 +25,16 @@ public class AdminActivity extends BaseActivity {
             return;
         }
         database = new CompanionDb(this);
-        ListView users = findViewById(R.id.users);
-        users.setAdapter(new ArrayAdapter<Models.User>(
-                this, android.R.layout.simple_list_item_1, database.users()));
-        findViewById(R.id.add_course).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                addCourse();
-            }
-        });
+        Ui.header(this, getString(R.string.new_course));
+        Ui.hero(findViewById(R.id.hero), getString(R.string.admin_hero), getString(R.string.admin_subtitle), true);
+        ((TextView) findViewById(R.id.section_users)).setText(R.string.users);
+        LinearLayout users = findViewById(R.id.users);
+        for (Models.User user : database.users()) {
+            Ui.row(users, AccessPolicy.isAdmin(user.role) ? R.drawable.ic_shield_check : R.drawable.ic_user_round,
+                    user.name, user.email + " · " + getString(AccessPolicy.isAdmin(user.role)
+                            ? R.string.role_admin : R.string.role_student), null);
+        }
+        findViewById(R.id.add_course).setOnClickListener(view -> addCourse());
     }
 
     private void addCourse() {
@@ -39,18 +42,16 @@ public class AdminActivity extends BaseActivity {
             finish();
             return;
         }
-        EditText title = findViewById(R.id.course_title);
-        EditText description = findViewById(R.id.course_description);
-        String titleText = title.getText().toString().trim();
-        String descriptionText = description.getText().toString().trim();
-        if (titleText.length() == 0 || descriptionText.length() == 0) {
-            Toast.makeText(this, R.string.course_required, Toast.LENGTH_SHORT).show();
+        FieldView title = findViewById(R.id.course_title);
+        FieldView description = findViewById(R.id.course_description);
+        if (title.text().isEmpty() || description.text().isEmpty()) {
+            Ui.bindNotice(findViewById(R.id.result), getString(R.string.course_required), Ui.Tone.ERROR);
             return;
         }
-        database.addCourse(titleText, descriptionText);
+        database.addCourse(title.text(), description.text());
         title.setText("");
         description.setText("");
-        Toast.makeText(this, R.string.course_added, Toast.LENGTH_SHORT).show();
+        Ui.bindNotice(findViewById(R.id.result), getString(R.string.course_added), Ui.Tone.SUCCESS);
     }
 
     @Override
