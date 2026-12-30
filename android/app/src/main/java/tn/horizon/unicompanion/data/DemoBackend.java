@@ -1,5 +1,14 @@
 package tn.horizon.unicompanion.data;
 
+import tn.horizon.unicompanion.app.*;
+import tn.horizon.unicompanion.auth.*;
+import tn.horizon.unicompanion.learn.*;
+import tn.horizon.unicompanion.discuss.*;
+import tn.horizon.unicompanion.study.*;
+import tn.horizon.unicompanion.you.*;
+import tn.horizon.unicompanion.data.demo.*;
+import tn.horizon.unicompanion.R;
+
 import android.content.Context;
 import android.net.Uri;
 
@@ -20,10 +29,10 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import tn.horizon.unicompanion.AccessPolicy;
-import tn.horizon.unicompanion.CompanionDb;
-import tn.horizon.unicompanion.LocaleHelper;
-import tn.horizon.unicompanion.Models;
+import tn.horizon.unicompanion.auth.AccessPolicy;
+import tn.horizon.unicompanion.data.demo.CompanionDb;
+import tn.horizon.unicompanion.app.LocaleHelper;
+import tn.horizon.unicompanion.data.demo.Models;
 import tn.horizon.unicompanion.R;
 
 /**

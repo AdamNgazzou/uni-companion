@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:name=".CompanionApp"
+        android:name=".app.CompanionApp"
         android:allowBackup="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:icon="@drawable/logo"
@@ -13,7 +13,7 @@
         android:theme="@style/Theme.UniCompanion">
 
         <activity
-            android:name=".LoginActivity"
+            android:name=".auth.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -23,137 +23,137 @@
         </activity>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".app.MainActivity"
             android:exported="false"
             android:launchMode="singleTop" />
 
         <activity
-            android:name=".MaterialActivity"
+            android:name=".learn.MaterialActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ReaderActivity"
+            android:name=".learn.ReaderActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ThreadActivity"
+            android:name=".discuss.ThreadActivity"
             android:exported="false" />
 
         <activity
-            android:name=".ComposeActivity"
+            android:name=".discuss.ComposeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".CourseActivity"
+            android:name=".learn.CourseActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".AdminActivity"
+            android:name=".learn.AdminActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Screens built in code keep their views and pending request keys when the phone
              rotates, instead of being recreated empty. -->
         <activity
-            android:name=".StudySetupActivity"
+            android:name=".study.StudySetupActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".JobActivity"
+            android:name=".study.JobActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".AttemptActivity"
+            android:name=".study.AttemptActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".HistoryActivity"
+            android:name=".study.HistoryActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".PracticeSetupActivity"
+            android:name=".study.PracticeSetupActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".TutorActivity"
+            android:name=".study.TutorActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ProgressActivity"
+            android:name=".you.ProgressActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".RevisionActivity"
+            android:name=".you.RevisionActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".RemindersActivity"
+            android:name=".you.RemindersActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ActivityActivity"
+            android:name=".you.ActivityActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ActivitySettingsActivity"
+            android:name=".you.ActivitySettingsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".MyDiscussionsActivity"
+            android:name=".you.MyDiscussionsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".SavedItemsActivity"
+            android:name=".you.SavedItemsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".BlockedActivity"
+            android:name=".you.BlockedActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".ReportsActivity"
+            android:name=".you.ReportsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".PhoneNotificationsActivity"
+            android:name=".you.PhoneNotificationsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".SettingsActivity"
+            android:name=".you.SettingsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

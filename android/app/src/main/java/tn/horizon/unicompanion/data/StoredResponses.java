@@ -1,5 +1,14 @@
 package tn.horizon.unicompanion.data;
 
+import tn.horizon.unicompanion.app.*;
+import tn.horizon.unicompanion.auth.*;
+import tn.horizon.unicompanion.learn.*;
+import tn.horizon.unicompanion.discuss.*;
+import tn.horizon.unicompanion.study.*;
+import tn.horizon.unicompanion.you.*;
+import tn.horizon.unicompanion.data.demo.*;
+import tn.horizon.unicompanion.R;
+
 import android.content.Context;
 
 import java.io.ByteArrayOutputStream;
@@ -11,7 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
-import tn.horizon.unicompanion.CompanionDb;
+import tn.horizon.unicompanion.data.demo.CompanionDb;
 
 /** JSON in the response_cache table of CompanionDb; documents as files in the app's cache. */
 public final class StoredResponses implements ResponseCache {
